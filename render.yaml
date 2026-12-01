@@ -1,0 +1,30 @@
+# Render Blueprint: Render panelinde New → Blueprint ile bu depoyu seçince servis bu ayarlarla kurulur.
+services:
+  - type: web
+    name: okumadan-once
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: BOOK_APPROVAL
+        value: manual
+      # Render bu ikisi için uzun, rastgele değerler üretir (Environment sekmesinden görebilirsin)
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: HASH_SALT
+        generateValue: true
+      # Turso bilgileri: Blueprint ilk kurulurken Render bunları senden ister
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_AUTH_TOKEN
+        sync: false

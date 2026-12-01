@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="api-base" content="">
+<meta name="theme-color" content="#130b0e">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Okumadan Önce">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Okumadan Önce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, after dark: a reading room at night, covers lit like posters
+   IDEA a library's new-arrivals table: the featured book stands up in 3D, the rest face out on rails
+   PICTURE the featured book as a 3D object over its own blurred cover glow; covers everywhere
+   COLOUR deep wine-black ground, ivory ink, coral reading-lamp accent; each book brings its own colour
+   TYPE Fraunces for titles, Source Sans 3 for text
+   LAYOUT hero (copy left, 3D book right, picks below), search bar, cover rails; phone: copy, book, rails */
+:root{color-scheme:dark;--bg:#130b0e;--bg2:#1a0f13;--card:#22141a;--card2:#2c1a21;--line:#3d262e;--ink:#f7ede8;--mute:#c4b0b4;--acc:#ff8f6b;--acc2:#ffc4b0;--accink:#2a0d06;--wood1:#9b6a48;--wood2:#5e3822}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc2)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(22px,2.4vw,26px);line-height:1.15}
+h3{font-size:17px;line-height:1.25}
+p{margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;position:relative}
+.mu{color:var(--mute)}
+.top{position:sticky;top:0;z-index:30;background:rgba(19,11,14,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06);padding:10px max(5vw,16px)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:600 22px/1 Fraunces,Georgia,serif;padding:6px 0}
+.top nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+.top nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600}
+.top nav a:hover{background:rgba(255,255,255,.07)}
+.top nav a.navme{box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--acc2)}
+.top nav a.navme:hover{background:rgba(255,143,107,.12)}
+.top nav a[aria-current=page]{background:rgba(255,143,107,.15);color:var(--acc2);box-shadow:inset 0 -2px 0 var(--acc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:1.5px solid var(--acc);background:var(--acc);color:var(--accink);font-weight:700;text-decoration:none}
+.btn:hover{background:var(--acc2);border-color:var(--acc2)}
+.btn.ghost{background:rgba(255,255,255,.04);color:var(--ink);border-color:rgba(255,255,255,.22)}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.btn.small{min-height:38px;padding:0 12px;font-size:15px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:default}
+.chipline{display:flex;flex-wrap:wrap;gap:6px}
+.tg{font-size:14px;padding:3px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.18);white-space:nowrap}
+.tg.hot{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:700}
+/* covers */
+.cov{position:relative;aspect-ratio:2/3;background:var(--cb);color:var(--cf);border-radius:3px 7px 7px 3px;overflow:hidden;font-size:17px;box-shadow:0 14px 28px -14px rgba(0,0,0,.9)}
+.cov::after{content:"";position:absolute;inset:0 auto 0 0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.14) 60%,transparent);z-index:3;pointer-events:none}
+.cov svg{position:absolute;left:0;top:0;width:100%;height:66%}
+.cov svg *{stroke:var(--ca);fill:none}
+.cov svg .f{fill:var(--ca);stroke:none}
+.ct{position:absolute;left:11%;right:8%;bottom:7%}
+.ct b{display:block;font:600 1.05em/1.08 Fraunces,Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
+.ct span{display:block;margin-top:.35em;font-size:max(13px,.62em);opacity:.88}
+.cov.sm .ct{display:none}
+.cov.sm svg{height:100%}
+.cov.lg{font-size:27px}
+img.real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s;z-index:2}
+img.real.ok{opacity:1}
+.cb{position:absolute;top:8px;left:12px;z-index:4;background:var(--acc);color:var(--accink);font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+/* 3D book */
+.stage{perspective:1400px;display:grid;place-items:center;position:relative;padding:20px 0 40px}
+.stage::after{content:"";position:absolute;bottom:14px;left:50%;width:min(80%,300px);height:30px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);z-index:-1}
+.b3d{--w:250px;--t:36px;position:relative;width:var(--w);aspect-ratio:2/3;transform-style:preserve-3d;transform:rotateY(-27deg) rotateX(4deg);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.b3d:hover{transform:rotateY(-8deg) rotateX(2deg)}
+.b3d>.cov{position:absolute;inset:0;transform:translateZ(calc(var(--t)/2));border-radius:2px 6px 6px 2px;box-shadow:none}
+.b3d>.gl{position:absolute;inset:0;transform:translateZ(calc(var(--t)/2 + .5px));background:linear-gradient(105deg,rgba(255,255,255,.22),transparent 32%,transparent 70%,rgba(0,0,0,.2));border-radius:2px 6px 6px 2px;pointer-events:none}
+.b3d>.pg{position:absolute;top:1.2%;left:0;height:97.6%;width:calc(var(--t) - 4px);transform:translateX(calc(var(--w) - var(--t)/2 - 2px)) rotateY(90deg);background:repeating-linear-gradient(90deg,#f3eadc 0 2px,#d6c9b6 2px 3px)}
+.b3d>.bk{position:absolute;inset:0;transform:translateZ(calc(var(--t)/-2));background:var(--cb);border-radius:2px 6px 6px 2px;box-shadow:-24px 34px 70px -12px rgba(0,0,0,.9)}
+/* hero */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.glow{position:absolute;inset:-12%;z-index:-2;background:radial-gradient(55% 65% at 72% 45%,var(--cb),transparent 72%);opacity:.85}
+.glow img.real{filter:blur(56px) saturate(1.3);transform:scale(1.1)}
+.glow img.real.ok{opacity:.55}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 6%,rgba(19,11,14,.62) 52%,rgba(19,11,14,.15)),linear-gradient(0deg,var(--bg),transparent 38%)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 40px;align-items:center;min-height:min(72vh,560px)}
+.hcopy>*+*{margin-top:14px}
+.htitle{font-size:clamp(40px,6vw,70px);line-height:1.02}
+.by{font-size:19px;color:var(--acc2)}
+.hook{font-size:18px;max-width:58ch;color:#efe2dd}
+.mfacts{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--mute);font-size:15px}
+.mfacts b{color:var(--ink);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px !important}
+.picks{display:flex;gap:10px;align-items:center;margin-top:26px !important;flex-wrap:wrap}
+.picks button{width:50px;padding:0;border:2px solid transparent;border-radius:7px;background:none;opacity:.55;transition:opacity .2s,transform .2s}
+.picks button:hover{opacity:.9}
+.picks button[aria-pressed=true]{border-color:var(--acc);opacity:1;transform:translateY(-3px)}
+.picks .cov{border-radius:4px}
+.anim{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+/* tools */
+.tools{display:grid;gap:14px}
+.search{position:relative;max-width:640px}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);pointer-events:none}
+.search input[type=search]{width:100%;height:54px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 18px 0 48px;font-size:17px}
+.filters{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600}
+.chip:hover{border-color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.sels{display:flex;flex-wrap:wrap;gap:12px}
+.sels label{display:flex;align-items:center;gap:8px;font-weight:600}
+select,input[type=text],input[type=number],input[type=search],input[type=url],textarea{font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:10px 12px;min-height:44px}
+/* rails */
+.rowsec{margin-top:clamp(34px,4vw,52px)}
+.rowhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.rowhead p{color:var(--mute);font-size:15px;margin-top:2px}
+.arr{display:flex;gap:6px;flex:none}
+.arr button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1}
+.arr button:hover{border-color:var(--acc);color:var(--acc)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(132px,14.5vw,176px);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 4px 16px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.rail>*{scroll-snap-align:start}
+.tile{display:block;color:inherit;text-decoration:none}
+.tile .cov{transition:transform .3s,box-shadow .3s}
+.tile:hover .cov,.tile:focus-visible .cov{transform:translateY(-7px);box-shadow:0 24px 40px -16px #000,0 0 0 2px var(--acc)}
+.tile h3{font-size:16px;margin-top:12px}
+.tile p{color:var(--mute);font-size:14px}
+.why{font-size:13px;color:var(--acc2);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 22px;margin-top:16px}
+.empty{padding:36px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+/* title bands for inner pages */
+.tband{background:radial-gradient(70% 120% at 85% 0%,rgba(122,31,43,.85),transparent 70%),var(--bg)}
+.lead{font-size:17px;max-width:62ch;color:#efe2dd;margin-top:10px}
+/* detail */
+.dhero{position:relative;overflow:hidden;isolation:isolate}
+.dgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:24px 48px;align-items:center}
+.back{color:var(--mute);font-weight:600;text-decoration:none;display:inline-block;margin-bottom:14px}
+.back:hover{color:var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:20px 36px;margin:24px 0}
+.facts b{display:block;font:600 34px/1 Fraunces,Georgia,serif;white-space:nowrap}
+.facts span{font-size:14px;color:var(--mute)}
+.meter{display:flex;gap:4px;height:34px;align-items:center}
+.meter i{width:26px;height:10px;border-radius:3px;border:1.5px solid var(--acc2)}
+.meter i.on{background:var(--acc)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid rgba(255,255,255,.25);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.2)}
+.seg button{min-height:46px;padding:0 18px;background:transparent;border:0;font-weight:700}
+.seg button+button{border-left:1px solid rgba(255,255,255,.25)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+.stars{display:flex;gap:2px;align-items:center;margin-top:12px}
+.stars button{width:40px;height:44px;border:0;background:none;font-size:28px;line-height:1;color:rgba(255,255,255,.25);padding:0}
+.stars button[aria-pressed=true]{color:#ffc857}
+.dmain{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.know{padding:clamp(22px,3vw,36px)}
+.know h3{margin:24px 0 6px;color:var(--acc2)}
+.know p{max-width:68ch}
+.chars{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0}
+.chars div{background:var(--card2);border-radius:12px;padding:12px 14px}
+.chars dt{font-weight:700}
+.chars dd{margin:2px 0 0;color:var(--mute);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.serlist{margin:8px 0 6px;padding-left:24px}
+.serlist li{padding:3px 0}
+.serlist li.cur{font-weight:700}
+.serlist em{font-style:normal;font-size:13px;padding:1px 8px;border-radius:999px;background:var(--acc);color:var(--accink);margin-left:6px}
+.ok{font-size:13px;color:var(--mute);margin-left:6px}
+.tip{margin-top:26px;background:rgba(255,143,107,.09);border:1px solid rgba(255,143,107,.3);border-radius:14px;padding:16px 18px}
+.tip h3{margin:0 0 4px}
+.side{display:grid;gap:18px}
+.side h2{font-size:20px;margin-bottom:10px}
+.side h2+p+h2{margin-top:18px}
+.side input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.planout{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:center;margin-top:8px}
+.pn b{font:600 58px/1 Fraunces,Georgia,serif;color:var(--acc)}
+.pn span{display:block;color:var(--mute)}
+.stamp{justify-self:start;border:2.5px dashed var(--acc);color:var(--acc2);border-radius:10px;padding:8px 14px;transform:rotate(-4deg);font-weight:700;line-height:1.25;white-space:nowrap}
+.stamp b{font:600 22px/1.1 Fraunces,Georgia,serif}
+.planout p{grid-column:1/-1;font-size:15px}
+.warn{margin:0;padding-left:20px}
+.alt{background:var(--bg2)}
+/* wizard */
+.wz{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.steps{display:flex;gap:6px;margin-bottom:22px}
+.steps i{flex:1;height:6px;border-radius:6px;background:var(--line)}
+.steps i.on{background:var(--acc)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:18px 0}
+.opt{text-align:left;min-height:68px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.opt:hover{border-color:var(--mute)}
+.opt b{display:block;font-size:17px}
+.opt span{display:block;font-size:14px;color:var(--mute)}
+.opt[aria-pressed=true]{border-color:var(--acc);background:rgba(255,143,107,.12)}
+.wzfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.res{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.res h3 a{color:inherit;text-decoration:none}
+.res h3 a:hover{color:var(--acc2)}
+.res .pct{font:600 42px/1 Fraunces,Georgia,serif;color:var(--acc);white-space:nowrap}
+.res .pct small{display:block;font:600 13px "Source Sans 3",sans-serif;color:var(--mute);text-align:right}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.rchips span{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--card2)}
+.ask textarea{width:100%;min-height:96px;resize:vertical}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.ex button{min-height:38px;border:1px dashed var(--line);border-radius:999px;background:transparent;padding:0 12px;font-size:14px;text-align:left}
+.ex button:hover{border-color:var(--acc)}
+.answer{white-space:pre-wrap;margin-top:16px;line-height:1.6}
+.src{font-size:14px;color:var(--mute);margin-top:6px}
+.mini{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.mini a{color:inherit;text-decoration:none;font-weight:700}
+.mini a:hover{color:var(--acc2)}
+/* shelf page */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:16px;margin-top:26px}
+.figs b{display:block;font:600 clamp(30px,4vw,44px)/1 Fraunces,Georgia,serif}
+.figs span{color:var(--mute);font-size:15px}
+.now{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px 36px;align-items:center;padding:8px 0 24px}
+.now .stage{padding:6px 0 30px}
+.now .b3d{--w:150px;--t:24px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.row input{width:110px}
+.ledge{display:flex;gap:22px;overflow-x:auto;padding:14px 18px 6px;background:linear-gradient(180deg,transparent 0 194px,var(--wood1) 194px,var(--wood2) 212px,rgba(0,0,0,.45) 212px,transparent 226px) local no-repeat;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.li{flex:none;width:120px}
+.li .cov{width:120px;box-shadow:0 10px 16px -8px rgba(0,0,0,.9)}
+.li .under{margin-top:30px;display:grid;gap:6px}
+.li .under a{color:inherit;text-decoration:none;font-weight:700;font-size:15px;line-height:1.2}
+.li .stars{margin:0}
+.li .stars button{width:24px;height:34px;font-size:20px}
+.series{display:grid;gap:14px}
+.srow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.dots i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;border:2px solid var(--line);color:var(--mute)}
+.dots i.d{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.dots i.r{border-color:var(--acc);color:var(--ink)}
+.settings{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+.settings label{display:flex;align-items:center;gap:10px}
+.settings input{width:90px}
+/* admin */
+.adm{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+td .cov{width:34px}
+td .acts2{display:flex;gap:6px;justify-content:flex-end}
+form.ed{display:grid;gap:12px}
+form.ed label{display:grid;gap:4px;font-weight:600;font-size:15px}
+form.ed input,form.ed select,form.ed textarea{width:100%;font-weight:400}
+form.ed textarea{min-height:76px;resize:vertical}
+.r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.r2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cks{display:flex;flex-wrap:wrap;gap:6px 14px}
+.cks label{display:flex !important;align-items:center;gap:6px;font-weight:400 !important}
+.cks input{width:auto !important;min-height:0}
+.cvrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:end}
+.sticky{position:sticky;top:84px}
+.rform fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;gap:inherit}
+.rform fieldset[disabled]{opacity:.55}
+.offnote{border-color:rgba(255,143,107,.45);background:rgba(255,143,107,.07)}
+.adv>summary{cursor:pointer;font-family:Fraunces,serif;font-size:22px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+.adv>summary::-webkit-details-marker{display:none}
+.adv>summary::before{content:"▸";color:var(--acc);transition:transform .2s}
+.adv[open]>summary::before{transform:rotate(90deg)}
+.gate{max-width:460px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:50;max-width:calc(100% - 32px);box-shadow:0 10px 30px -10px rgba(0,0,0,.6);font-weight:600}
+.toast[hidden]{display:none}
+.toast button{border:0;background:var(--acc);color:var(--accink);font-weight:700;border-radius:8px;min-height:38px;padding:0 12px}
+footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--mute);font-size:14px}
+footer p+p{margin-top:6px}
+#installrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#installrow:empty{display:none}
+.subnav{background:rgba(19,11,14,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);border-top:1px solid var(--line);padding:6px max(5vw,16px)}
+.subnav .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.subnav button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:none;font-weight:600;color:var(--mute)}
+.subnav button:hover{color:var(--ink);border-color:var(--line)}
+@media (min-width:761px){.subnav{position:sticky;top:62px;z-index:25}}
+.edgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.edp{padding:clamp(22px,3vw,36px)}
+.edq{font:500 clamp(19px,2vw,22px)/1.55 Fraunces,Georgia,serif;margin-top:18px;max-width:60ch}
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}
+.pm h3{margin-bottom:10px}
+.pm ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pm li{position:relative;padding-left:32px}
+.pm li::before{position:absolute;left:0;top:.15em;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;line-height:1}
+.ok2 li::before{content:"+";background:var(--acc);color:var(--accink)}
+.no2 li::before{content:"!";background:var(--card2);color:var(--acc2);box-shadow:inset 0 0 0 1px var(--line)}
+.prof{display:grid;gap:12px}
+.pr{display:grid;grid-template-columns:8.6em minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:15px}
+.pbar{height:10px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:9px}
+.pr b{text-align:right;white-space:nowrap}
+.aw{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.aw li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--card2);color:var(--acc);font-size:13px}
+.augrid{display:grid;grid-template-columns:120px minmax(0,1fr);gap:28px;align-items:start}
+.avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--cb);color:var(--cf);font:600 40px/1 Fraunces,Georgia,serif;box-shadow:0 0 0 6px rgba(255,255,255,.06)}
+.aubooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,160px));gap:20px;margin-top:12px}
+.revgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:start}
+.rsum{display:flex;align-items:center;gap:16px;margin:14px 0 18px}
+.rsum>b{font:600 56px/1 Fraunces,Georgia,serif;color:var(--acc)}
+.st{color:#ffc857;font-size:20px;letter-spacing:2px;display:block}
+.st .dim,.rs .dim{color:rgba(255,255,255,.2)}
+.rform{display:grid;gap:12px}
+.rform label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.rform input[type=text],.rform textarea{width:100%;font-weight:400}
+.rform textarea{min-height:110px;resize:vertical}
+.rform .ck{display:flex;align-items:center;gap:8px;font-weight:400}
+.rform .stars{margin-top:2px}
+.lbl{font-weight:600;font-size:15px}
+.rlist{display:grid;gap:14px}
+.rv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.rvh{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:10px}
+.av2{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--acc2);font-weight:700}
+.rvh .when{display:block;font-size:13px}
+.rs{color:#ffc857;white-space:nowrap;letter-spacing:1px}
+.rt{white-space:pre-wrap}
+.lnk{background:none;border:0;color:var(--mute);font-size:14px;padding:4px 0;margin-top:6px;min-height:32px}
+.lnk:hover{color:var(--acc2)}
+.spb{border:1px dashed var(--acc);background:rgba(255,143,107,.08);color:var(--acc2);border-radius:10px;min-height:40px;padding:0 12px;font-weight:600}
+.dist{display:grid;gap:6px;margin:0 0 20px;max-width:380px}
+.dr{display:grid;grid-template-columns:3.2em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:14px}
+.dr b{text-align:right}
+#hscore:empty{display:none}
+.rhead{display:flex;justify-content:flex-end;margin-bottom:10px}
+.rvacts{display:flex;gap:18px}
+.lnk:disabled{color:var(--acc2);cursor:default}
+.modrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px 0;border-top:1px solid var(--line);margin-top:12px}
+.tagh{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--card2);color:var(--mute)}
+input[type=password]{font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:10px 12px;min-height:44px}
+.tavgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:start}
+.tavlist{display:grid;gap:14px}
+.tv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.tvq{font:500 18px/1.55 Fraunces,Georgia,serif;white-space:pre-wrap}
+.tvq::before{content:"\201C";color:var(--acc);font-size:30px;line-height:0;margin-right:4px;vertical-align:-.3em}
+.tvby{display:flex;gap:10px;align-items:center;margin-top:14px}
+.tvby .when{display:block;font-size:13px}
+.cta{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;margin-top:clamp(34px,4vw,52px);padding:24px 28px;border-radius:18px;background:linear-gradient(110deg,rgba(255,143,107,.18),rgba(122,31,43,.4));border:1px solid rgba(255,143,107,.35)}
+.cta p{color:#efe2dd;margin-top:6px;max-width:62ch}
+.authgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
+.onergrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:start}
+.olres{display:grid;gap:8px;margin-top:14px}
+.olitem{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.olitem:hover{border-color:var(--mute)}
+.olitem[aria-pressed=true]{border-color:var(--acc);background:rgba(255,143,107,.12)}
+.olitem .mu{display:block;font-size:14px}
+.olc{width:44px;aspect-ratio:2/3;border-radius:4px;background:var(--card2);overflow:hidden;display:block}
+.olc img{width:100%;height:100%;object-fit:cover;display:block}
+.stchip{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:4px;white-space:nowrap}
+.stchip.pending{background:rgba(255,200,87,.15);color:#ffc857}
+.stchip.approved{background:var(--acc);color:var(--accink)}
+.stchip.rejected{background:var(--card2);color:var(--mute)}
+.mbk{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px}
+form.ed label.ck{display:flex;align-items:center;gap:8px;font-weight:400}
+form.ed label.ck input{width:auto;min-height:0}
+#bform textarea{min-height:96px}
+@media (max-width:900px){.tavgrid,.onergrid,.authgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.edgrid,.revgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.pm{grid-template-columns:minmax(0,1fr)}.augrid{grid-template-columns:minmax(0,1fr)}.avatar{width:84px;height:84px;font-size:28px}.pr{grid-template-columns:7.4em minmax(0,1fr) 2.6em}}
+@media (max-width:900px){.dmain,.wz,.adm{grid-template-columns:minmax(0,1fr)}.sticky{position:static}}
+@media (max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:8px}.hstage{order:-1}.b3d{--w:180px;--t:28px}.hstage .stage{padding:10px 0 30px}.dgrid{grid-template-columns:minmax(0,1fr)}.dgrid .stage{order:-1}.hero::after{background:linear-gradient(0deg,var(--bg) 12%,rgba(19,11,14,.55) 60%,rgba(19,11,14,.3))}}
+@media (max-width:600px){.top nav{margin-left:0;width:100%;flex-wrap:wrap;overflow:visible}.top nav a{padding:8px 11px;font-size:15px}.two,.r3{grid-template-columns:minmax(0,1fr)}.res{grid-template-columns:64px minmax(0,1fr)}.res .pct{grid-column:2;grid-row:1;justify-self:end}.res .rbody{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.now{grid-template-columns:minmax(0,1fr)}.mini{grid-template-columns:44px minmax(0,1fr)}.mini .acts{grid-column:2}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 12px;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{grid-row:span 4}.stack td.n{text-align:left}.facts b{font-size:28px}.htitle{font-size:40px}}
+@media (prefers-reduced-motion:reduce){.b3d,.tile .cov,img.real,.picks button{transition:none}.anim{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="#kesfet"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="3" width="20" height="24" rx="2" fill="#f7ede8"/><rect x="5" y="3" width="4" height="24" fill="#c9a9ae"/><path d="M17 3h6v11l-3-2.4-3 2.4z" fill="#ff8f6b"/></svg>Okumadan Önce</a>
+<nav id="nav" aria-label="Bölümler"><a href="#kesfet">Keşfet</a><a href="#ne-okusam">Ne okusam?</a><a href="#rafim">Rafım</a><a href="#oner" id="navoner">Kitap öner</a><a href="#profil" id="navme" class="navme">Giriş / Üye ol</a></nav>
+</div></header>
+<main id="app"><section class="band"><div class="wrap"><h1>Okumadan Önce</h1><p class="lead">Kütüphane hazırlanıyor…</p></div></section></main>
+<footer><div class="wrap"><p>Okumadan Önce, kişisel kütüphane projesi. Katalog örnek olarak hazırlandı; sayfa sayıları yaklaşıktır ve baskıya göre değişir. Üye olmadan rafın bu tarayıcıda saklanır; üye olunca hesabına kaydedilir.</p><p>Kapak görselleri <a href="https://openlibrary.org" rel="noopener">Open Library</a> üzerinden yüklenir. <span id="covnote"></span></p><p id="installrow"></p></div></footer>
+<div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button id="tbtn" hidden>Geri al</button></div>
+<script>
+{
+const DEFAULT=[
+{id:"aklindan",t:"Aklından Bir Sayı Tut",a:"John Verdon",y:2010,g:"Polisiye",p:480,pace:2,diff:1,mood:["gerilim"],tags:["dedektif","bulmaca","zekâ oyunu","kırsal","mektuplar"],hook:"Bir adam, içinden bir sayı tutmasını isteyen imzasız bir mektup alır. Aklına gelen sayı, mektupla gelen kapalı zarfın içinde zaten yazılıdır. Emekli dedektif Dave Gurney bu imkânsız görünen numaranın peşine düşer.",first:"Gurney'in kırsaldaki sakin emeklilik hayatı ile bırakamadığı dedektiflik arasındaki gerilim; giderek tehditkârlaşan mektuplar ve “bu nasıl yapılmış olabilir?” sorusu.",chars:[["Dave Gurney","New York polisinden emekli, bulmaca çözmeden duramayan cinayet dedektifi"],["Madeleine Gurney","Eşi; Dave'in emekliliği gerçekten yaşamasını istiyor"],["Mark Mellery","Gurney'in üniversiteden tanıdığı, tuhaf mektuplar alan adam"],["Jack Hardwick","Sert dilli ama keskin zekâlı eyalet polisi dedektifi"]],place:"New York eyaletinin kırsalı, Catskill dağları çevresi",era:"Günümüz (2000'ler)",ser:{k:"gurney",n:1},warn:["şiddet"],fans:"Mantık bulmacası seven, sabırla kurulan ve sağlam çözülen polisiyelerden hoşlananlar.",hard:"Hemen aksiyon bekleyenler; ilk bölümler gerilimi yavaş kurar.",tip:"Serinin ilk kitabı. Gurney ile Madeleine'in ilişkisi sonraki kitaplarda gelişiyor; seriye buradan başlamak en iyisi.",tr:false},
+{id:"gozlerini",t:"Gözlerini Sımsıkı Kapat",a:"John Verdon",y:2011,g:"Polisiye",p:566,pace:2,diff:2,mood:["gerilim"],tags:["dedektif","bulmaca","soğuk vaka","malikâne"],hook:"Varlıklı bir ailenin malikânesinde, düğün günü, onlarca misafirin yakınında bir gelin öldürülür. Aylar sonra dava hâlâ çözülmemiştir ve gelinin annesi son umut olarak Gurney'in kapısını çalar.",first:"Polisin elindeki “apaçık” çözümün tutarsızlıkları ve Gurney'in yeniden bir vakaya dalıp dalmama ikilemi.",chars:[["Dave Gurney","Emeklilikte bile vakalardan uzak duramayan dedektif"],["Madeleine Gurney","Eşi; Dave'in yeniden bir vakaya gömülmesinden endişeli"],["Jack Hardwick","Vakayı Gurney'e getiren eski meslektaşı"],["Val Perry","Kızının katilini bulmak için her şeyi göze alan anne"]],place:"New York eyaletinde varlıklı bir malikâne ve çevresi",era:"Günümüz (2000'ler)",ser:{k:"gurney",n:2},warn:["yoğun şiddet","istismar teması"],fans:"Aklından Bir Sayı Tut'u sevenler; daha karanlık ve katmanlı bir vaka arayanlar.",hard:"Hassas temalardan uzak durmak isteyenler; istismar konusu hikâyenin parçası.",tip:"İlk kitaptaki olaylara küçük göndermeler var; sırayla okumak daha keyifli.",tr:false},
+{id:"kurt",t:"Kurt Gölü",a:"John Verdon",y:2016,g:"Polisiye",p:448,pace:2,diff:2,mood:["gerilim"],tags:["dedektif","bulmaca","rüyalar","dağ","gotik"],hook:"Birbirini tanımayan birkaç kişi aynı ürpertici rüyayı görür ve kısa süre içinde hepsi ölü bulunur. Resmî açıklama basit görünür; Gurney ise rüyalarla ölümler arasındaki bağın tesadüf olamayacağını düşünür.",first:"Rüyaların tedirgin edici benzerliği, Adirondack dağlarında ıssız bir göl kıyısı ve şüphe uyandıran bir hipnoterapist.",chars:[["Dave Gurney","Yine akıl almaz bir vakaya çekilen emekli dedektif"],["Madeleine Gurney","Eşi; Dave'in vakalara dalmasını her zamanki gibi dikkatle izliyor"],["Richard Hammond","Ölümlerle adı anılan hipnoterapist"]],place:"Adirondack dağlarında ıssız bir göl kıyısı",era:"Günümüz (2010'lar)",ser:{k:"gurney",n:5},warn:["intihar teması","şiddet"],fans:"Gotik atmosferi, doğaüstü gibi görünen ama mantıkla çözülen gizemleri sevenler.",hard:"Ölüm ve intihar temalarına hassas olanlar.",tip:"Serinin 5. kitabı. Önceki kitapları okumadan da takip edilir ama Gurney'in geçmişine göndermeler var.",tr:false},
+{id:"kardan",t:"Kardan Adam",a:"Jo Nesbø",y:2007,g:"Polisiye",p:520,pace:3,diff:2,mood:["gerilim"],tags:["seri katil","dedektif","kış","İskandinav","karanlık"],hook:"Oslo'ya mevsimin ilk karı düştüğü gece bir kadın ortadan kaybolur; evin bahçesinde, onun atkısını takmış bir kardan adam durmaktadır. Harry Hole, vakanın yıllara yayılan bir örüntünün parçası olduğundan şüphelenir.",first:"Kısa, kesik bölümler; geçmişten bir sahneyle açılan soğuk bir başlangıç ve Harry'nin ekibine katılan yeni bir dedektif.",chars:[["Harry Hole","Oslo polisinin yalnız, inatçı ve sorunlu yıldız dedektifi"],["Katrine Bratt","Bergen'den gelen, ekibe yeni katılan hırslı dedektif"],["Rakel","Harry'nin eski sevgilisi"],["Oleg","Rakel'in oğlu, Harry'ye bağlı"]],place:"Oslo ve çevresi, karlı bir kış",era:"Günümüz (2000'ler)",ser:{k:"harry",n:7},warn:["yoğun şiddet"],fans:"Hızlı tempolu, karanlık İskandinav polisiyesi sevenler.",hard:"Ayrıntılı cinayet tasvirlerinden rahatsız olanlar.",tip:"Serinin 7. kitabı. Harry'nin geçmişine göndermeler var ama tek başına rahatça okunur.",tr:false},
+{id:"vesonra",t:"Ve Sonra Hiç Kalmadı",a:"Agatha Christie",y:1939,g:"Polisiye",p:250,pace:3,diff:1,mood:["gerilim","hafif"],tags:["kapalı mekân","ada","klasik polisiye","bulmaca"],hook:"Birbirini tanımayan on kişi, gizemli bir ev sahibinin davetiyle küçük bir adaya gelir. Ev sahibi ortada yoktur, adadan çıkış yoktur ve misafirler birer birer ölmeye başlar.",first:"On farklı karakterin hızlı tanıtımı, adadaki tuhaf ayrıntılar ve ilk akşam yemeğinde her şeyi değiştiren bir ses kaydı.",chars:[["Lawrence Wargrave","Emekli, sert bakışlı bir yargıç"],["Vera Claythorne","Genç bir öğretmen"],["Philip Lombard","Soğukkanlı bir maceracı"],["Emily Brent","Katı ahlak anlayışlı yaşlı bir hanım"]],place:"İngiltere'nin Devon kıyısı açıklarında küçük bir ada",era:"1930'lar",ser:null,warn:["şiddet"],fans:"Bir oturuşta bitirilebilecek, sonunu tahmin etmeye çalışacağın bir bulmaca isteyenler.",hard:"Derin karakter işçiliği bekleyenler; karakterler bilinçli olarak az anlatılır.",tip:"Eski baskılarda farklı bir adla yayımlandı. Kitaptaki çocuk tekerlemesi olayları takip etmeni sağlıyor; ona dikkat et.",tr:false},
+{id:"orient",t:"Doğu Ekspresinde Cinayet",a:"Agatha Christie",y:1934,g:"Polisiye",p:230,pace:2,diff:1,mood:["gerilim","hafif"],tags:["kapalı mekân","tren","klasik polisiye","dedektif","bulmaca"],hook:"Kar yüzünden yolda kalan lüks bir trende bir yolcu, kompartımanında ölü bulunur. Katil hâlâ trendedir ve Hercule Poirot'nun elinde yalnızca yolcuların ifadeleri vardır.",first:"Hikâye İstanbul'da başlar: Poirot'nun son anda bulduğu yer, beklenmedik şekilde kalabalık vagon ve ondan yardım isteyen gergin bir Amerikalı.",chars:[["Hercule Poirot","Küçük gri hücrelerine güvenen Belçikalı dedektif"],["Bouc","Demiryolu şirketinin yöneticisi, Poirot'nun dostu"],["Dr. Constantine","Trendeki Yunan doktor"]],place:"İstanbul'dan Batı Avrupa'ya giden lüks tren, Balkanlarda karda mahsur",era:"1930'lar",ser:{k:"poirot"},warn:["şiddet"],fans:"Sorgu sahneleri ve klasik “kim yaptı” kurgusunu sevenler.",hard:"Hareketli sahneler arayanlar; kitabın çoğu sorgulardan oluşuyor.",tip:"Yolcu sayısı kalabalık. Okurken küçük bir yolcu listesi tutmak çok yardımcı olur.",tr:false},
+{id:"baskerville",t:"Baskerville'lerin Köpeği",a:"Arthur Conan Doyle",y:1902,g:"Polisiye",p:200,pace:2,diff:1,mood:["gerilim","hafif"],tags:["dedektif","gotik","bozkır","klasik polisiye","efsane"],hook:"Baskerville ailesinin peşini kuşaklardır bırakmayan cehennem köpeği efsanesi, ailenin reisi bozkırda ölü bulununca yeniden canlanır. Holmes, mirasın yeni sahibini korumak için Watson'ı sisli bozkırdaki malikâneye gönderir.",first:"Baker Sokağı'nda unutulan bir baston üzerinden yapılan çıkarımlar ve eski bir el yazmasında anlatılan lanet.",chars:[["Sherlock Holmes","Gözlemle sonuca ulaşan ünlü danışman dedektif"],["Dr. Watson","Holmes'un dostu ve hikâyenin anlatıcısı"],["Sir Henry Baskerville","Mirası devralmak için Kanada'dan gelen genç varis"],["Dr. Mortimer","Efsaneyi Holmes'a getiren köy doktoru"]],place:"Dartmoor bozkırları, İngiltere",era:"1880'ler",ser:{k:"holmes",n:3},warn:["şiddet"],fans:"Atmosfer seven, kısa ve klasik bir polisiyeyle başlamak isteyenler.",hard:"Modern tempo bekleyenler; anlatım 19. yüzyıl üslubunda.",tip:"Holmes'u hiç okumadıysan iyi bir başlangıç: bağımsız okunur ve kısa.",tr:false},
+{id:"ejderha",t:"Ejderha Dövmeli Kız",a:"Stieg Larsson",y:2005,g:"Gerilim",p:540,pace:2,diff:2,mood:["gerilim"],tags:["gazetecilik","hacker","aile sırları","İskandinav","soğuk vaka"],hook:"İtibarı zedelenmiş bir gazeteci, yaşlı bir sanayici tarafından 40 yıl önce iz bırakmadan kaybolan yeğenini bulmak için tutulur. Araştırmaya, kurallara hiç uymayan dâhi bir araştırmacı olan Lisbeth Salander da katılır.",first:"Mikael'in kaybettiği bir hakaret davası, ekonomi gazeteciliği ayrıntıları ve uzak bir adadaki kalabalık Vanger ailesi. Lisbeth sahneye biraz geç çıkar.",chars:[["Mikael Blomkvist","Millennium dergisinin araştırmacı gazetecisi"],["Lisbeth Salander","Kurallara meydan okuyan, olağanüstü yetenekli hacker"],["Henrik Vanger","Kayıp yeğeninin sırrını çözmek isteyen yaşlı sanayici"],["Erika Berger","Dergiyi Mikael'le birlikte yöneten genel yayın yönetmeni"]],place:"Stockholm ve kuzey İsveç'te küçük bir ada",era:"Günümüz (2000'ler)",ser:{k:"millennium",n:1},warn:["cinsel şiddet","yoğun şiddet"],fans:"Uzun soluklu, araştırma ağırlıklı gerilim ve güçlü karakterler sevenler.",hard:"Yavaş başlangıçlardan sıkılanlar ve cinsel şiddet sahnelerine hassas olanlar.",tip:"İlk 100 sayfa ekonomi ve dava ayrıntılarıyla yavaş akar; Vanger ailesinin soy ağacını not etmek işini kolaylaştırır.",tr:false},
+{id:"kuzular",t:"Kuzuların Sessizliği",a:"Thomas Harris",y:1988,g:"Gerilim",p:370,pace:3,diff:2,mood:["gerilim"],tags:["seri katil","FBI","psikoloji","karanlık"],hook:"Kadınları kaçıran bir seri katili yakalamak için genç FBI stajyeri Clarice Starling, tutuklu bir dâhiye, Dr. Hannibal Lecter'a danışmak zorunda kalır. Lecter yardım edecektir, ama bedelini kendisi belirler.",first:"Clarice'in Lecter'la ilk görüşmesi: kitabın en akılda kalan sahnelerinden biri, hemen başta.",chars:[["Clarice Starling","Kendini kanıtlamak isteyen genç FBI stajyeri"],["Dr. Hannibal Lecter","Tutuklu, son derece zeki bir psikiyatr"],["Jack Crawford","FBI Davranış Bilimleri biriminin şefi"]],place:"ABD; FBI Akademisi, güvenlikli bir hastane ve farklı eyaletler",era:"1980'ler",ser:{k:"lecter",n:2},warn:["yoğun şiddet"],fans:"Zihin oyunları ve psikolojik gerilim sevenler.",hard:"Rahatsız edici suç tasvirlerine hassas olanlar.",tip:"Lecter serisinin 2. kitabı ama tamamen bağımsız okunur.",tr:false},
+{id:"kayipkiz",t:"Kayıp Kız",a:"Gillian Flynn",y:2012,g:"Gerilim",p:500,pace:3,diff:2,mood:["gerilim"],tags:["psikolojik","evlilik","güvenilmez anlatıcı","medya"],hook:"Nick ile Amy'nin beşinci evlilik yıl dönümü sabahı Amy ortadan kaybolur. Polis ve medya giderek Nick'e yönelir; hikâye ise iki farklı ağızdan anlatılır.",first:"Nick'in bugünü ile Amy'nin geçmişten günlüğü arasında gidip gelen bölümler.",chars:[["Nick Dunne","Kaybolan kadının şüphe altındaki kocası"],["Amy Elliott Dunne","Kaybolan kadın; çocukluğu kitaplara konu olmuş"],["Margo Dunne","Nick'in ikiz kardeşi"],["Rhonda Boney","Davaya bakan dedektif"]],place:"Missouri'de küçük bir nehir kasabası ve New York",era:"2010'lar",ser:null,warn:["şiddet","cinsel içerik","küfürlü dil"],fans:"Ters köşe seven, karakterlere güvenmekte zorlanmaktan keyif alanlar.",hard:"Sevimli karakter arayanlar; kimse tam olarak sevimli değil.",tip:"İki anlatıcı var ve ikisine de tamamen güvenme.",tr:false},
+{id:"davinci",t:"Da Vinci Şifresi",a:"Dan Brown",y:2003,g:"Gerilim",p:480,pace:3,diff:1,mood:["gerilim","hafif"],tags:["şifre","kovalamaca","sanat tarihi","gizli cemiyet"],hook:"Louvre Müzesi'nde bir küratör ölü bulunur ve geride şifreli mesajlar bırakır. Simgebilimci Robert Langdon ile kriptolog Sophie Neveu, tek bir gecede başlayan kovalamacada şifreleri çözmeye çalışır.",first:"Çok kısa bölümler ve her bölümün sonunda bir merak kancası; sayfalar çok hızlı akar.",chars:[["Robert Langdon","Harvard'lı simgebilimci"],["Sophie Neveu","Fransız polisinde çalışan kriptolog"],["Leigh Teabing","Kutsal Kâse'ye takıntılı İngiliz tarihçi"],["Bezu Fache","Langdon'ın peşindeki inatçı polis şefi"]],place:"Paris, Londra ve İskoçya",era:"Günümüz (2000'ler)",ser:{k:"langdon",n:2},warn:["şiddet"],fans:"Bulmaca, şifre ve hızlı tempoyu sevenler.",hard:"Edebi derinlik arayanlar; kitaptaki tarihî iddiaların bir kısmı tartışmalıdır.",tip:"Langdon serisinin 2. kitabı ama bağımsız okunur. Kurgu olduğunu akılda tut.",tr:false},
+{id:"istanbul",t:"İstanbul Hatırası",a:"Ahmet Ümit",y:2010,g:"Polisiye",p:570,pace:2,diff:2,mood:["gerilim","dusun"],tags:["İstanbul","tarih","dedektif","seri katil"],hook:"İstanbul'un tarihî noktalarında, ellerine eski sikkeler tutuşturulmuş cesetler bulunur. Başkomiser Nevzat, katili yakalamak için şehrin binlerce yıllık geçmişinde bir yolculuğa çıkar.",first:"Sarayburnu'nda bulunan ilk ceset, elindeki sikke ve Nevzat'ın ekibiyle olay yerindeki ilk incelemesi.",chars:[["Başkomiser Nevzat","Deneyimli, İstanbul'a âşık cinayet masası şefi"],["Ali","Nevzat'ın aceleci ama sadık yardımcısı"],["Zeynep","Ekibin titiz ve zeki üyesi"]],place:"İstanbul, tarihî yarımada ve Boğaz kıyıları",era:"Günümüz; şehrin Bizans ve Osmanlı geçmişiyle iç içe",ser:{k:"nevzat"},warn:["şiddet"],fans:"İstanbul tarihini seven, polisiye ile kültür turunu birleştirmek isteyenler.",hard:"Yalnızca olay odaklı okuyanlar; tarih anlatımları uzun yer kaplar.",tip:"Kitapta geçen yerleri haritada işaretleyerek okumak çok keyifli.",tr:true},
+{id:"kirmizi",t:"Benim Adım Kırmızı",a:"Orhan Pamuk",y:1998,g:"Türk edebiyatı",p:470,pace:1,diff:3,mood:["dusun","gerilim"],tags:["tarih","İstanbul","sanat","çok sesli","cinayet"],hook:"1591 kışında İstanbul'da, padişah için gizlice hazırlanan bir kitap üzerinde çalışan nakkaşlardan biri öldürülür. Hikâyeyi pek çok anlatıcı anlatır: bir ceset, bir ağaç, bir renk ve katilin kendisi de.",first:"Bir ölünün ağzından açılan ilk bölüm, uzun yıllar sonra İstanbul'a dönen Kara ve nakkaşhanenin gizli dünyası.",chars:[["Kara","On iki yıl sonra İstanbul'a dönen genç adam"],["Şeküre","Kara'nın çocukluk aşkı, iki çocuk annesi"],["Enişte Efendi","Gizli kitabı hazırlatan, Şeküre'nin babası"],["Zeytin, Leylek, Kelebek","Usta nakkaşlar"]],place:"İstanbul",era:"1591, Osmanlı",ser:null,warn:["şiddet"],fans:"Tarih, sanat ve felsefeyi polisiye kurguyla birlikte sevenler.",hard:"Hızlı okumak isteyenler; uzun iç sesler ve minyatür sanatı tartışmaları var.",tip:"Her bölümün başlığı anlatıcıyı söyler; kimin konuştuğuna dikkat et.",tr:true},
+{id:"kurk",t:"Kürk Mantolu Madonna",a:"Sabahattin Ali",y:1943,g:"Türk edebiyatı",p:160,pace:2,diff:1,mood:["duygu"],tags:["aşk","yalnızlık","melankoli","kısa"],hook:"Kimsenin fark etmediği silik bir memur olan Raif Efendi'nin defteri, genç bir iş arkadaşının eline geçer. Defterde, yıllar önce Berlin'de yaşanmış ve kimseye anlatılmamış bir hikâye vardır.",first:"Ankara'da kasvetli bir büro, herkesin küçümsediği Raif Efendi ve anlatıcının ona duyduğu merak.",chars:[["Raif Efendi","Sessiz, içine kapanık bir memur"],["Maria Puder","Berlin'de tanıştığı ressam kadın"],["Anlatıcı","Raif Efendi'yle aynı odada çalışan genç adam"]],place:"Ankara ve Berlin",era:"1920'ler ve 1930'lar",ser:null,warn:[],fans:"Kısa ama derin, iç dünyası güçlü aşk hikâyeleri sevenler.",hard:"Olay örgüsü arayanlar; roman daha çok duygular üzerine.",tip:"Bir iki oturuşta biter; acele etmeden, defter kısmına odaklanarak okumak en iyisi.",tr:true},
+{id:"tutunamayanlar",t:"Tutunamayanlar",a:"Oğuz Atay",y:1972,g:"Türk edebiyatı",p:724,pace:1,diff:3,mood:["dusun"],tags:["modernist","ironi","mizah","yabancılaşma","deneysel"],hook:"Mühendis Turgut Özben, yakın arkadaşı Selim Işık'ın ölümünün ardından onun yazdıklarını ve izlerini takip etmeye başlar. Bu arayış, Turgut'u kendi hayatını da sorgulamaya götürür.",first:"Haberle sarsılan Turgut, düzenli hayatının çatlakları ve Selim'i tanıyanlarla yapılan ilk konuşmalar.",chars:[["Turgut Özben","Düzenli hayatı sarsılan mühendis"],["Selim Işık","Turgut'un “tutunamayan” arkadaşı"],["Olric","Turgut'un yolculukta konuştuğu hayali yoldaş"]],place:"İstanbul ve Ankara",era:"1960'lar",ser:null,warn:["intihar teması"],fans:"Dil oyunları, ironi ve deneysel yapıyı sevenler.",hard:"Düz bir hikâye bekleyenler; biçim sık değişir, uzun iç monologlar var.",tip:"Şiirler, sözlük maddeleri, uzun mektuplar gibi farklı biçimde bölümler var; atlamadan, kendi ritminle oku.",tr:true},
+{id:"incememed",t:"İnce Memed 1",a:"Yaşar Kemal",y:1955,g:"Türk edebiyatı",p:436,pace:2,diff:2,mood:["duygu","kacis"],tags:["Anadolu","destan","doğa","adalet","eşkıya"],hook:"Abdi Ağa'nın zulmü altında büyüyen yoksul köylü çocuğu Memed, sonunda dağa çıkar. Toroslarda adı efsaneye dönüşecek bir eşkıyanın hikâyesi böyle başlar.",first:"Dikenlidüzü köylerinin yoksulluğu, küçük Memed'in kaçışı ve Torosların canlı doğa tasvirleri.",chars:[["İnce Memed","Zulme başkaldıran genç"],["Abdi Ağa","Köylerin sahibi zalim ağa"],["Hatçe","Memed'in sevdiği kız"],["Topal Ali","İz sürmede eşsiz bir köylü"]],place:"Çukurova ve Toros dağları",era:"1920'ler ve 1930'lar",ser:{k:"memed",n:1},warn:["şiddet"],fans:"Anadolu'yu, destansı hikâyeleri ve güçlü doğa anlatımını sevenler.",hard:"Uzun doğa tasvirlerinden sıkılanlar.",tip:"Yöresel kelimeler var; bilmediklerini bağlamdan çıkarmak çoğu zaman yeterli.",tr:true},
+{id:"1984",t:"1984",a:"George Orwell",y:1949,g:"Distopya",p:352,pace:2,diff:2,mood:["dusun"],tags:["gözetim","totaliter rejim","siyaset","dil"],hook:"Her şeyin izlendiği bir rejimde, geçmişi yeniden yazmakla görevli Winston Smith düşüncelerini gizli bir deftere yazmaya başlar. Bu küçük isyan, onu çok daha tehlikeli bir yola sokacaktır.",first:"Her yerdeki tele-ekranlar, Büyük Birader posterleri ve Winston'ın Hakikat Bakanlığı'ndaki iş günü.",chars:[["Winston Smith","Hakikat Bakanlığı'nda çalışan sıradan bir parti üyesi"],["Julia","Winston'ın yolunun kesiştiği genç kadın"],["O'Brien","İç Parti'nin gizemli bir üyesi"]],place:"Okyanusya, Havaalanı Bir (Londra)",era:"Kurgusal bir 1984",ser:null,warn:["işkence"],fans:"Fikir yükü ağır, günümüzle bağ kurulabilecek romanlar sevenler.",hard:"Umutlu bir son isteyenler.",tip:"Yenisöylem terimleri için kitabın sonundaki ek iyi bir rehber.",tr:false},
+{id:"damizlik",t:"Damızlık Kızın Öyküsü",a:"Margaret Atwood",y:1985,g:"Distopya",p:368,pace:1,diff:2,mood:["dusun","duygu"],tags:["totaliter rejim","kadın","hafıza","baskı"],hook:"Doğurganlığın azaldığı bir gelecekte, totaliter bir rejim kadınları işlevlerine göre sınıflandırır. Anlatıcı, bir Komutan'ın evine verilmiş bir “damızlık”tır ve hayatını küçük hatırlamalarla ayakta tutar.",first:"Kırmızı giysiler, sıkı kurallar ve anlatıcının bugünle eski hayatı arasında gidip gelen parçalı anlatımı.",chars:[["Offred","Hikâyeyi anlatan damızlık kadın"],["Komutan","Evin sahibi, rejimin önde gelenlerinden"],["Serena Joy","Komutan'ın karısı"],["Moira","Anlatıcının eski hayatından cesur arkadaşı"]],place:"Gilead Cumhuriyeti (eskiden ABD)",era:"Yakın gelecek",ser:{k:"gilead",n:1},warn:["cinsel şiddet"],fans:"Ağır ama etkileyici distopyalar ve içe dönük anlatım sevenler.",hard:"Cinsel şiddet temalarına hassas olanlar.",tip:"Anlatım parçalı ve zamanlar karışık; ilk 30 sayfada sabırlı ol, sonra oturuyor.",tr:false},
+{id:"dune",t:"Dune",a:"Frank Herbert",y:1965,g:"Bilimkurgu",p:712,pace:2,diff:3,mood:["kacis","dusun"],tags:["uzay","çöl","siyaset","kehanet","epik"],hook:"Evrenin en değerli maddesi olan baharatın tek kaynağı çöl gezegeni Arrakis'in yönetimi Atreides hanedanına verilir. Genç Paul Atreides, bu cömert görünen armağanın bir tuzak olduğunu çok geçmeden anlar.",first:"Paul'ün zorlu bir sınavla açılan sabahı, hanedanlar arası entrikalar ve bolca yeni terim.",chars:[["Paul Atreides","Atreides hanedanının genç varisi"],["Leydi Jessica","Paul'ün annesi, Bene Gesserit eğitimli"],["Dük Leto","Paul'ün babası, Atreides dükü"],["Baron Harkonnen","Atreides'lerin amansız düşmanı"]],place:"Çöl gezegeni Arrakis",era:"Çok uzak gelecek",ser:{k:"dune",n:1},warn:["şiddet"],fans:"Siyaset, din ve ekolojiyi büyük bir evrende birleştiren hikâyeleri sevenler.",hard:"Terim yoğunluğundan çabuk yorulanlar.",tip:"Kitabın sonunda bir sözlük var; ilk 100 sayfada açık tutmak işini çok kolaylaştırır.",tr:false},
+{id:"uccisim",t:"Üç Cisim Problemi",a:"Liu Cixin",y:2006,g:"Bilimkurgu",p:420,pace:2,diff:3,mood:["dusun","kacis"],tags:["fizik","ilk temas","tarih","sanal gerçeklik"],hook:"Önde gelen bilim insanlarının art arda öldüğü bir dönemde nanomalzeme araştırmacısı Wang Miao, tuhaf bir sanal gerçeklik oyununa ve onun ardındaki büyük sırra çekilir.",first:"Kültür Devrimi yıllarında geçen sarsıcı bir açılış, ardından günümüzde bilim insanları arasında yayılan huzursuzluk.",chars:[["Wang Miao","Nanomalzeme araştırmacısı"],["Ye Wenjie","Kültür Devrimi'ni yaşamış astrofizikçi"],["Shi Qiang","Kaba ama zeki bir polis"]],place:"Çin",era:"1960'lar ve günümüz",ser:{k:"trisolaris",n:1},warn:["intihar teması","şiddet"],fans:"Fikir ağırlıklı, bilime dayanan bilimkurgu sevenler.",hard:"Karakter odaklı okuyanlar; fikirler karakterlerin önüne geçer.",tip:"Çince isimler için küçük bir karakter listesi tut. Bazı fizik kavramları oyun içinde anlatılıyor; sabırlı ol.",tr:false},
+{id:"marsli",t:"Marslı",a:"Andy Weir",y:2011,g:"Bilimkurgu",p:384,pace:3,diff:1,mood:["kacis","hafif"],tags:["hayatta kalma","uzay","mizah","bilim"],hook:"Bir toz fırtınasında öldüğü sanılan astronot Mark Watney, Mars'ta tek başına kalır. Yiyeceği sınırlı, yardım çok uzakta; elinde yalnızca bilgisi ve bitmeyen mizah duygusu vardır.",first:"Watney'in kendi günlük kayıtları; esprili, hızlı ve hemen sorun çözmeye girişen bir başlangıç.",chars:[["Mark Watney","Botanikçi ve mühendis astronot"],["Melissa Lewis","Görevin komutanı"],["Venkat Kapoor","NASA'da Mars görevlerinden sorumlu yönetici"]],place:"Mars ve Dünya'daki NASA merkezi",era:"Yakın gelecek",ser:null,warn:["küfürlü dil"],fans:"Zekâ, bilim ve mizahı bir arada seven, hızlı okumak isteyenler.",hard:"Teknik ayrıntılardan hoşlanmayanlar; bolca hesap var.",tip:"Hesapları anlamak şart değil; Watney'in mantığını takip etmek yeterli.",tr:false},
+{id:"kucukprens",t:"Küçük Prens",a:"Antoine de Saint-Exupéry",y:1943,g:"Klasik",p:112,pace:2,diff:1,mood:["duygu","hafif"],tags:["masal","felsefe","dostluk","kısa"],hook:"Uçağı Sahra Çölü'nde arızalanan bir pilot, başka bir gezegenden geldiğini söyleyen küçük bir çocukla karşılaşır. Çocuğun anlattıkları, büyüklerin dünyasına küçük ama keskin sorular sorar.",first:"Pilotun çocukken çizdiği resim, büyüklerin onu anlamayışı ve çölde aniden beliren Küçük Prens.",chars:[["Pilot","Hikâyenin anlatıcısı"],["Küçük Prens","Küçük bir gezegenden gelen çocuk"],["Tilki","Ona “evcilleştirmenin” anlamını öğreten hayvan"],["Gül","Prens'in gezegeninde bıraktığı çiçek"]],place:"Sahra Çölü ve küçük gezegenler",era:"Zamansız",ser:null,warn:[],fans:"Her yaşta yeniden okunacak kısa ve derin bir kitap arayanlar.",hard:"Somut bir olay örgüsü arayanlar.",tip:"Çizimler hikâyenin parçası; resimli bir baskı seç.",tr:false},
+{id:"satranc",t:"Satranç",a:"Stefan Zweig",y:1942,g:"Klasik",p:80,pace:2,diff:1,mood:["dusun","gerilim"],tags:["psikolojik","kısa","zihin","tarih"],hook:"New York'tan Buenos Aires'e giden bir yolcu gemisinde dünya satranç şampiyonuyla oynanan sıradan bir oyun, sessiz bir yolcunun araya girmesiyle bambaşka bir hal alır.",first:"Şampiyon Czentovic'in tuhaf hikâyesi ve gemideki yolcuların ona meydan okuma hevesi.",chars:[["Mirko Czentovic","Soğuk ve kibirli dünya satranç şampiyonu"],["Dr. B.","Satrançla gizemli bir geçmişi olan Avusturyalı yolcu"],["Anlatıcı","Olayları merakla izleyen yolcu"]],place:"Bir yolcu gemisi; anılarda Nazi işgali altındaki Viyana",era:"1940'lar",ser:null,warn:["işkence"],fans:"Bir oturuşta bitecek yoğun bir psikolojik hikâye isteyenler.",hard:"Uzun bir hikâyeye dalmak isteyenler; kitap çok kısa.",tip:"Satranç bilmek gerekmez; hikâye oyundan çok zihinle ilgili.",tr:false},
+{id:"sucveceza",t:"Suç ve Ceza",a:"Fyodor Dostoyevski",y:1866,g:"Klasik",p:690,pace:1,diff:3,mood:["dusun"],tags:["psikolojik","vicdan","felsefe","suç"],hook:"Yoksul eski hukuk öğrencisi Raskolnikov, olağanüstü insanların sıradan ahlak kurallarının üstünde olduğuna inanır ve bu fikri sınamaya karar verir. Roman asıl olarak sonrasını anlatır: vicdanını, korkusunu ve onu adım adım kıstıran bir sorgu yargıcını.",first:"Petersburg'un boğucu yaz günleri, Raskolnikov'un ateşli kararsızlığı ve meyhanede tanıştığı Marmeladov.",chars:[["Raskolnikov (Rodya)","Fikirlerine saplanmış eski öğrenci"],["Sonya Marmeladova","Ailesi için büyük fedakârlık yapan genç kadın"],["Porfiri Petroviç","Zeki ve sabırlı sorgu yargıcı"],["Razumihin","Raskolnikov'un iyi kalpli arkadaşı"]],place:"St. Petersburg",era:"1860'lar",ser:null,warn:["şiddet"],fans:"Karakterin zihnine derinlemesine girmeyi sevenler.",hard:"Uzun diyaloglar ve iç monologlardan yorulanlar.",tip:"Rus isimleri kafa karıştırır: aynı kişiye bazen tam adıyla, bazen kısa adıyla seslenilir (Raskolnikov, Rodion Romanoviç, Rodya hep aynı kişi). Küçük bir isim listesi tut.",tr:false},
+{id:"ripley",t:"Yetenekli Bay Ripley",a:"Patricia Highsmith",y:1955,g:"Gerilim",p:300,pace:2,diff:2,mood:["gerilim"],tags:["psikolojik","anti-kahraman","İtalya","kimlik"],hook:"New York'ta küçük dolandırıcılıklarla geçinen Tom Ripley'e zengin bir baba bir teklifte bulunur: İtalya'da keyif süren oğlu Dickie'yi eve dönmeye ikna etmek. Tom için bu, hiç sahip olmadığı bir hayatın kapısıdır.",first:"Tom'un tedirgin edici iç sesi, aldığı teklif ve İtalya'ya giden gemi yolculuğu.",chars:[["Tom Ripley","Kurnaz, kendini yeniden yaratmaya hazır genç adam"],["Dickie Greenleaf","İtalya'da yaşayan zengin varis"],["Marge Sherwood","Dickie'nin yakın arkadaşı"],["Herbert Greenleaf","Dickie'nin babası"]],place:"New York ve İtalya kıyıları",era:"1950'ler",ser:{k:"ripley",n:1},warn:["şiddet"],fans:"Bir anti-kahramanın kafasının içinde kalmayı ve ahlaki gri alanları sevenler.",hard:"Kahramanla özdeşleşmek isteyenler; Tom'u sevmek zor.",tip:"Beş kitaplık Ripley serisinin ilki; bağımsız okunur.",tr:false},
+{id:"sahildekafka",t:"Sahilde Kafka",a:"Haruki Murakami",y:2002,g:"Roman",p:490,pace:1,diff:3,mood:["kacis","dusun"],tags:["büyülü gerçekçilik","gizem","kütüphane","yolculuk"],hook:"On beş yaşındaki Kafka evden kaçar ve küçük bir özel kütüphaneye sığınır. Aynı sıralarda, kedilerle konuşabilen yaşlı Nakata da açıklayamadığı bir çağrıya uyarak yola çıkar.",first:"İki ayrı hikâyenin dönüşümlü bölümleri: Kafka'nın kaçışı ve savaş yıllarından gelen gizemli bir olayın kayıtları.",chars:[["Kafka Tamura","Evden kaçan 15 yaşında bir genç"],["Nakata","Kedilerle konuşabilen yaşlı adam"],["Oshima","Kütüphanede çalışan zeki ve nazik genç"],["Bayan Saeki","Kütüphanenin gizemli yöneticisi"]],place:"Japonya: Tokyo ve Shikoku adasındaki Takamatsu",era:"Günümüz; anılarda II. Dünya Savaşı",ser:null,warn:["şiddet","cinsel içerik"],fans:"Rüya gibi, her şeyin açıklanmadığı hikâyeleri sevenler.",hard:"Net cevaplar isteyenler; bazı sırlar açık kalır.",tip:"Her şeyi çözmeye çalışma; Murakami'de atmosfer cevaplardan önemli.",tr:false},
+{id:"simyaci",t:"Simyacı",a:"Paulo Coelho",y:1988,g:"Roman",p:190,pace:2,diff:1,mood:["hafif","duygu"],tags:["yolculuk","masal","umut","kısa"],hook:"Endülüslü çoban Santiago, tekrar tekrar gördüğü bir rüyanın peşinden Mısır piramitlerinin dibinde gömülü olduğuna inandığı bir hazineyi aramaya çıkar.",first:"Koyunlar, yaşlı bir kralla karşılaşma ve işaretleri izlemeye karar veren Santiago.",chars:[["Santiago","Hayalinin peşine düşen genç çoban"],["Simyacı","Çölde Santiago'ya yol gösteren bilge"],["Melkisedek","Kendini Salem Kralı olarak tanıtan yaşlı adam"],["Fatıma","Çöldeki vahada tanıştığı genç kadın"]],place:"Endülüs, Tanca, Sahra Çölü ve Mısır",era:"Zamansız",ser:null,warn:[],fans:"Kısa, umut veren, masalsı hikâyeler sevenler.",hard:"Karmaşık kurgu arayanlar; anlatım bilinçli olarak sade.",tip:"Kısa bir kitap; sindirerek, belki altını çizerek oku.",tr:false},
+{id:"yuzuk",t:"Yüzük Kardeşliği",a:"J.R.R. Tolkien",y:1954,g:"Fantastik",p:520,pace:1,diff:2,mood:["kacis"],tags:["epik","dostluk","yolculuk","büyü"],hook:"Shire'da sakin bir hayat süren hobbit Frodo, amcasından kalan yüzüğün karanlık bir gücün anahtarı olduğunu öğrenir ve onu yok etmek için uzun, tehlikeli bir yola çıkar.",first:"Bilbo'nun büyük doğum günü partisi, Shire'ın huzurlu dünyası ve Gandalf'ın endişeli soruları.",chars:[["Frodo Baggins","Yüzüğü taşıyan hobbit"],["Samwise Gamgee","Frodo'nun sadık bahçıvanı ve dostu"],["Gandalf","Bilge ve gizemli büyücü"],["Aragorn","Yolda katılan gizemli bir korucu"]],place:"Orta Dünya: Shire'dan Moria'ya",era:"Hayali bir çağ",ser:{k:"lotr",n:1},warn:["şiddet"],fans:"Büyük dünyalar, haritalar ve uzun yolculuk hikâyeleri sevenler.",hard:"Hızlı açılış isteyenler; ilk bölümler yavaş ve şarkılarla dolu.",tip:"Hobbit'i okumadıysan sorun değil. Kitabın başındaki haritayı sık sık açmak işini kolaylaştırır.",tr:false}
+];
+const SERIES={
+gurney:{name:"Dave Gurney",list:["Aklından Bir Sayı Tut","Gözlerini Sımsıkı Kapat","Şeytanı Uyandırma","Peter Pan Ölmeli","Kurt Gölü","Fırtınada Yanacaksın","Tepenin Laneti","Yılan Avı","Ghost Barn (İngilizce, 2026)"],note:"Her kitap kendi vakasını çözer ama Gurney ile Madeleine'in hikâyesi kitaptan kitaba ilerler; sırayla okumak önerilir."},
+harry:{name:"Harry Hole",note:"Harry Hole kitapları kendi vakalarını çözer; karakterlerin geçmişi seri boyunca ilerler."},
+poirot:{name:"Hercule Poirot",note:"Poirot kitapları birbirinden bağımsız okunabilir."},
+holmes:{name:"Sherlock Holmes",note:"Dört Holmes romanının üçüncüsü; bağımsız okunur."},
+millennium:{name:"Millennium",list:["Ejderha Dövmeli Kız","Ateşle Oynayan Kız","Arı Kovanına Çomak Sokan Kız"],note:"Larsson'ın yazdığı üç kitap. Seriyi sonradan başka yazarlar sürdürdü."},
+lecter:{name:"Hannibal Lecter",list:["Kızıl Ejder","Kuzuların Sessizliği","Hannibal","Hannibal Doğuyor"],note:"Yayın sırası bu; her kitap tek başına okunabilir."},
+langdon:{name:"Robert Langdon",note:"Langdon kitapları bağımsız okunabilir."},
+nevzat:{name:"Başkomiser Nevzat",note:"Başkomiser Nevzat'lı romanlar bağımsız okunabilir."},
+memed:{name:"İnce Memed",list:["İnce Memed 1","İnce Memed 2","İnce Memed 3","İnce Memed 4"],note:"Dört cilt otuz yılı aşkın bir sürede yazıldı; ilk cilt tek başına da tamamlanmış bir hikâye gibi okunur."},
+gilead:{name:"Gilead",list:["Damızlık Kızın Öyküsü","Ahitler"],note:"Ahitler (2019), aynı dünyada yıllar sonrasını anlatır."},
+dune:{name:"Dune",list:["Dune","Dune Mesihi","Dune Çocukları","Dune Tanrı İmparatoru","Dune Sapkınları","Dune: Rahibeler Meclisi"],note:"Frank Herbert'in yazdığı altı kitap. İlk kitap tek başına da güçlü bir bütün."},
+trisolaris:{name:"Dünya'nın Geçmişi üçlemesi",note:"Üçlemenin ilk kitabı; hikâye sonraki iki kitapta büyüyor."},
+ripley:{name:"Ripley",note:"Beş kitaplık serinin ilki."},
+lotr:{name:"Yüzüklerin Efendisi",list:["Yüzük Kardeşliği","İki Kule","Kralın Dönüşü"],note:"Tek bir büyük hikâyenin üç cildi; sırayla okunmalı."}
+};
+/* Okurun eklediği 14 kitaplık paket */
+DEFAULT.push(
+{id:"saatleri",t:"Saatleri Ayarlama Enstitüsü",a:"Ahmet Hamdi Tanpınar",y:1961,g:"Türk edebiyatı",p:382,pace:1,diff:3,mood:["dusun","hafif"],tags:["ironi","modernleşme","bürokrasi","mizah","İstanbul"],hook:"Hayri İrdal'ın yoksulluk ve saat tamirciliğiyle başlayan hayatı, Halit Ayarcı ile tanışmasıyla hiç var olmayan bir işi yürüten dev bir kurumun, Saatleri Ayarlama Enstitüsü'nün kuruluşuna uzanır.",first:"Hayri İrdal'ın kendi ağzından çocukluğu, Nuri Efendi'nin saatçi dükkânı ve eski İstanbul mahallelerinin sıcak ama ironik tasviri.",chars:[["Hayri İrdal","Olayların ortasına sürüklenen saf görünümlü anlatıcı"],["Halit Ayarcı","Yoktan var etmeyi bilen karizmatik ve kurnaz kurucu"],["Nuri Efendi","Zamanı ve saatleri bir felsefe gibi gören usta"],["Doktor Ramiz","Psikanalize takıntılı, her şeyi onunla açıklayan doktor"]],place:"İstanbul",era:"20. yüzyıl başları ve Cumhuriyet'in ilk on yılları",ser:null,warn:[],fans:"İnce mizah, toplumsal taşlama ve güçlü Türk romanı sevenler.",hard:"Hızlı olay örgüsü arayanlar; uzun betimlemeler ve ironik parantezler var.",tip:"Tanpınar'ın ironisini yakaladığında kitap çok komikleşiyor; ciddiyetle yazılmış saçmalıkların tadını çıkar.",tr:true},
+{id:"puslu",t:"Puslu Kıtalar Atlası",a:"İhsan Oktay Anar",y:1995,g:"Türk edebiyatı",p:238,pace:2,diff:2,mood:["kacis","dusun"],tags:["Osmanlı","felsefe","masal","İstanbul","gizem"],hook:"17. yüzyıl İstanbul'unda Uzun İhsan Efendi, uyku şurubu içerek düşlerinde dünyayı gezer ve gördüklerini bir atlasa geçirir. Oğlu Bünyamin ise kendini yeraltı teşkilatları, casuslar ve felsefi bilmecelerle dolu bir maceranın içinde bulur.",first:"Galata'da tuhaf bir aile, uyku şurubunun sırrı ve Osmanlı sokaklarının masalsı, argo yüklü dili.",chars:[["Uzun İhsan Efendi","Düşlerinde dünyayı keşfeden filozof"],["Bünyamin","Babasının izinden bilmeden büyük bir oyuna giren genç"],["Ebrehe","Karanlık işlerin arkasındaki gizemli teşkilat lideri"],["Arap İhsan","Denizlerden dönen eski korsan amca"]],place:"17. yüzyıl Kostantiniyye'si (İstanbul)",era:"1600'ler, Osmanlı",ser:null,warn:["şiddet"],fans:"Tarihî atmosferi masalsı kurgu ve felsefeyle birleştiren hikâyeler sevenler.",hard:"Klasik gerçekçi roman bekleyenler; anlatım masalsı ve yer yer eski kelimelerle örülü.",tip:"Descartes'ın 'Düşünüyorum, öyleyse varım' sözünün romandaki karşılığına dikkat et; kitabın kalbi orada.",tr:true},
+{id:"askimemnu",t:"Aşk-ı Memnu",a:"Halit Ziya Uşaklıgil",y:1900,g:"Türk edebiyatı",p:510,pace:1,diff:2,mood:["duygu"],tags:["yasak aşk","Boğaziçi","aile","psikoloji","klasik"],hook:"Varlıklı dul Adnan Bey'in genç ve güzel Bihter'le evlenmesiyle Boğaziçi'ndeki yalıda dengeler değişir. Bihter, evliliğindeki boşluğu Adnan Bey'in çapkın yeğeni Behlül'e duyduğu yasak tutkuda aramaya başlar.",first:"Boğaziçi'nde sandalla yapılan gezintiler, Firdevs Hanım'ın hırsları ve yalıdaki gösterişli ama kırılgan hayat.",chars:[["Bihter","Annesinin gölgesinden kaçarken tutkularına yenilen genç kadın"],["Behlül","Sorumluluktan kaçan, yakışıklı ve bencil yeğen"],["Adnan Bey","İyi niyetli ama yaş farkını göremeyen varlıklı baba"],["Nihal","Babasına düşkün, hassas genç kız"]],place:"İstanbul, Boğaziçi'nde bir yalı",era:"19. yüzyıl sonu",ser:null,warn:["intihar teması"],fans:"İnsan psikolojisini derinlemesine işleyen büyük aşk ve trajedi romanları sevenler.",hard:"Diziden bilenler için temposu daha ağır ve iç çözümlemeleri yoğun gelebilir.",tip:"Sadeleştirilmiş iyi bir baskı seçmek okuma akıcılığını çok artırır.",tr:true},
+{id:"serenad",t:"Serenad",a:"Zülfü Livaneli",y:2011,g:"Türk edebiyatı",p:481,pace:3,diff:1,mood:["duygu","dusun"],tags:["tarih","aşk","İstanbul","gizem","II. Dünya Savaşı"],hook:"İstanbul Üniversitesi'nde çalışan Maya Duran, yurt dışından gelen yaşlı profesör Maximilian Wagner'e mihmandarlık yaparken hem profesörün 60 yıllık büyük aşkını hem de kendi ailesinin gizli kalmış geçmişini keşfeder.",first:"Soğuk bir Şubat günü İstanbul'a gelen gizemli profesör, Şile kıyılarında çalınan bir keman ve devlet görevlilerinin tuhaf ilgisi.",chars:[["Maya Duran","Üniversitede çalışan, meraklı ve duyarlı halkla ilişkiler görevlisi"],["Maximilian Wagner","Alman asıllı yaşlı hukuk profesörü"],["Nadia","Wagner'in yıllar boyu unutamadığı büyük aşkı"]],place:"İstanbul, Şile ve II. Dünya Savaşı yıllarının Avrupa'sı",era:"2001 ve 1940'lar",ser:null,warn:["savaş trajedisi"],fans:"Tarihî gerçeklere dayanan, akıcı ve duygusal romanlar sevenler.",hard:"Çok katmanlı deneysel edebiyat arayanlar; anlatım oldukça sade ve akıcı.",tip:"Struma faciası gibi gerçek tarihî olaylara dayanıyor; okurken arka planına göz atmak etkisini artırır.",tr:true},
+{id:"harrypotter1",t:"Harry Potter ve Felsefe Taşı",a:"J.K. Rowling",y:1997,g:"Fantastik",p:276,pace:3,diff:1,mood:["kacis","hafif"],tags:["büyü","okul","dostluk","macera","gizem"],hook:"Merdiven altındaki dolapta büyüyen yetim Harry Potter, 11. yaş gününde aslında bir büyücü olduğunu ve Hogwarts Cadılık ve Büyücülük Okulu'na kabul edildiğini öğrenir. Yeni dünyasında onu hem sıkı dostluklar hem de karanlık bir sır beklemektedir.",first:"Privet Drive'daki sıradan Dursley ailesi, baykuşlarla gelen mektuplar ve Diagon Yolu'ndaki ilk alışveriş.",chars:[["Harry Potter","Alnındaki yara iziyle tanınan genç büyücü"],["Ron Weasley","Büyük ve sıcak bir büyücü ailesinden gelen sadık dost"],["Hermione Granger","Her kuralı ve büyüyü kitaplardan öğrenen zeki öğrenci"],["Albus Dumbledore","Hogwarts'ın bilge ve gizemli müdürü"]],place:"İngiltere ve Hogwarts Şatosu",era:"1990'lar",ser:{k:"hp",n:1},warn:[],fans:"Sıcak, sürükleyici bir dünyaya adım atmak ve uzun bir seriye başlamak isteyenler.",hard:"Yetişkinlere yönelik sert ve karanlık fantezi arayanlar; ilk kitap masalsı bir tonda.",tip:"Her kitapla birlikte hem karakterler büyüyor hem de hikâyenin tonu giderek karanlıklaşıyor.",tr:false},
+{id:"yerdeniz",t:"Yerdeniz Büyücüsü",a:"Ursula K. Le Guin",y:1968,g:"Fantastik",p:208,pace:2,diff:2,mood:["kacis","dusun"],tags:["büyü","ada","bilgelik","yolculuk","klasik fantastik"],hook:"Adalardan oluşan Yerdeniz dünyasında olağanüstü büyü yeteneğiyle doğan genç Ged, kibrine yenilip yasak bir büyü yapınca dünyaya ne olduğunu bilmediği karanlık bir gölge salar. Şimdi o gölgeyle yüzleşmek için denizlere açılmak zorundadır.",first:"Gont Adası'nda keçileri sisle yönlendiren küçük Çevik, büyücü Ogion'un sessiz eğitimi ve Roke Büyücülük Okulu.",chars:[["Ged (Çevik)","Yetenekli ama sabırsız genç büyücü"],["Ogion","Ged'e sabrı ve sessizliği öğreten bilge büyücü"],["Vetch","Roke okulunda Ged'in en sadık dostu"]],place:"Adalar ve denizlerden oluşan Yerdeniz takımadaları",era:"Hayali bir çağ",ser:{k:"earthsea",n:1},warn:[],fans:"Şiirsel dili, felsefi derinliği ve klasik büyü sistemlerini sevenler.",hard:"Bol savaş sahnesi ve karmaşık saray entrikaları bekleyenler.",tip:"Le Guin'de büyü sözcüklerin 'gerçek adını' bilmekle ilgilidir; kısa ama çok yoğun bir başyapıt.",tr:false},
+{id:"ruzgarinadi",t:"Rüzgârın Adı",a:"Patrick Rothfuss",y:2007,g:"Fantastik",p:722,pace:2,diff:2,mood:["kacis","duygu"],tags:["müzik","üniversite","efsane","anlatıcı","epik"],hook:"Issız bir kasabada hancılık yapan Kote'nin aslında yaşayan bir efsane olan Kvothe olduğu ortaya çıkar. Kvothe, bir tarihçiye kendi gerçek hikâyesini üç günde anlatmayı kabul eder: kumpasçı çocukluğundan Üniversite yıllarına ve ailesini katleden gizemli Chandrian'ın peşine düşüşüne kadar.",first:"Yolkenarı Hanı'ndaki sessizlik, gizemli örümcek benzeri yaratıklar ve Kvothe'nin geçmişine açılan ilk perde.",chars:[["Kvothe","Müzisyen, büyücü ve efsanevi kahraman"],["Denna","Kvothe'nin hayatına girip çıkan gizemli kadın"],["Bast","Kvothe'nin sadık ve tehlikeli öğrencisi"],["Ambrose Jakis","Üniversitede Kvothe'nin kibirli rakibi"]],place:"Temerant dünyası ve Üniversite",era:"Hayali bir çağ",ser:{k:"kingkiller",n:1},warn:["şiddet"],fans:"Akıcı, büyüleyici bir anlatım ve birinci ağızdan anlatılan büyük hayat hikâyeleri sevenler.",hard:"Tamamlanmış üçlemeler okumak isteyenler; serinin üçüncü kitabı hâlâ yayımlanmadı.",tip:"Giriş bölümleri biraz yavaş ilerler; Kvothe kendi hikâyesini anlatmaya başladığı an kitap hızlanır.",tr:false},
+{id:"cesuryenidunya",t:"Cesur Yeni Dünya",a:"Aldous Huxley",y:1932,g:"Distopya",p:272,pace:2,diff:2,mood:["dusun"],tags:["teknoloji","tüketim","mutluluk","bilim","toplum"],hook:"İnsanların kuluçka merkezlerinde üretildiği, bebeklikten itibaren toplumsal sınıflarına göre şartlandırıldığı ve her türlü üzüntünün 'soma' adlı hapla bastırıldığı bir gelecekte, sisteme uyum sağlayamayan Bernard Marx 'Vahşi' John ile tanışır.",first:"Londra Kuluçka ve Şartlandırma Merkezi'nde öğrencilere yapılan tüyler ürpertici tur.",chars:[["Bernard Marx","Fiziksel olarak diğer Alfalardan farklı olduğu için sisteme yabancılaşan psikolog"],["John (Vahşi)","Eski dünyaya ait bir bölgede Shakespeare okuyarak büyümüş genç"],["Lenina Crowne","Sisteme tamamen uyumlu, çekici teknisyen"],["Mustafa Mond","Dünyayı yöneten on Denetçi'den biri"]],place:"Dünya Devleti (Londra) ve New Mexico'daki Vahşi Bölgesi",era:"Ford'dan Sonra 632 (2540 civarı)",ser:null,warn:["cinsel içerik"],fans:"1984'ü sevenler; baskının acıyla değil haz ve tüketimle kurulduğu bir distopya merak edenler.",hard:"Sıcak karakter ilişkileri arayanlar; karakterler bilinçli olarak yapay.",tip:"1984 ile yan yana okunduğunda iki farklı distopya vizyonunu karşılaştırmak harika olur.",tr:false},
+{id:"fahrenheit",t:"Fahrenheit 451",a:"Ray Bradbury",y:1953,g:"Distopya",p:208,pace:3,diff:1,mood:["dusun","gerilim"],tags:["kitaplar","sansür","medya","direniş","kısa"],hook:"Gelecekte itfaiyecilerin görevi yangın söndürmek değil, yasaklanmış olan kitapları yakmaktır. İtfaiyeci Guy Montag, kitaplarını yakmak yerine onlarla birlikte yanmayı seçen yaşlı bir kadınla karşılaştıktan sonra kendi işini sorgulamaya başlar.",first:"Gazyağı kokusu, ateşin büyüleyici tasviri ve Montag'ın eve dönerken komşusu Clarisse ile tanışması.",chars:[["Guy Montag","Yaptığı işi sorgulamaya başlayan itfaiyeci"],["Clarisse McClellan","Soru sormayı seven, meraklı genç komşu"],["Yüzbaşı Beatty","Kitapları ezbere bilen ama yakılmalarını savunan itfaiye şefi"],["Faber","Montag'a yol gösteren eski İngilizce profesörü"]],place:"Adı verilmeyen bir Amerikan şehri",era:"Yakın gelecek",ser:null,warn:["şiddet"],fans:"Kısa, şiirsel ve çarpıcı bir distopya okumak isteyenler.",hard:"Soğuk ve teknik bilimkurgu dili bekleyenler; Bradbury'nin dili oldukça metaforik.",tip:"451 Fahrenheit, kitap kâğıdının tutuşup yanmaya başladığı sıcaklıktır.",tr:false},
+{id:"vakif",t:"Vakıf",a:"Isaac Asimov",y:1951,g:"Bilimkurgu",p:270,pace:2,diff:2,mood:["dusun","kacis"],tags:["galaksi","imparatorluk","tarih","strateji","klasik bilimkurgu"],hook:"Matematikçi Hari Seldon, geliştirdiği 'psikotarih' bilimiyle Galaktik İmparatorluk'un çökeceğini ve 30 bin yıllık bir karanlık çağ başlayacağını hesaplar. Bu süreyi bin yıla indirmek için galaksinin ucunda bir ansiklopedi kolonisi kurar.",first:"İmparatorluk başkenti Trantor'a gelen genç matematikçi Gaal Dornick ve Seldon'ın mahkemedeki kehaneti.",chars:[["Hari Seldon","Psikotarih biliminin kurucusu yaşlı matematikçi"],["Salvor Hardin","Vakıf'ın krizleri şiddet yerine zekâyla çözen ilk belediye başkanı"],["Hober Mallow","Ticaret yoluyla güç kuran usta tüccar"]],place:"Trantor ve galaksinin ucundaki Terminus gezegeni",era:"Uzak gelecek",ser:{k:"foundation",n:1},warn:[],fans:"Büyük tarihî döngüler, diplomasi ve zekâya dayalı bilimkurgu sevenler.",hard:"Tek bir ana kahramanı baştan sona takip etmek isteyenler; kitap nesiller atlayarak ilerler.",tip:"Kitap beş ayrı bölümden oluşur; her bölümde yüzyıllar ilerler ve yeni krizler çözülür.",tr:false},
+{id:"otostopcu",t:"Otostopçunun Galaksi Rehberi",a:"Douglas Adams",y:1979,g:"Bilimkurgu",p:216,pace:3,diff:1,mood:["hafif","kacis"],tags:["mizah","uzay","absürt","macera","kısa"],hook:"Sıradan bir İngiliz olan Arthur Dent'in evi belediye tarafından yıkılmak üzereyken, uzaylı olduğu ortaya çıkan arkadaşı Ford Prefect onu tam zamanında Dünya'dan kaçırır; çünkü Dünya da galaktik bir otoyol inşaatı için yok edilmektedir.",first:"Buldozerlerin önüne yatan Arthur, bir barda içilen biralar ve gökyüzünde beliren dev sarı Vogon gemileri.",chars:[["Arthur Dent","Sabahlığıyla uzaya fırlatılan şaşkın Dünyalı"],["Ford Prefect","Galaksi Rehberi için saha araştırması yapan uzaylı"],["Zaphod Beeblebrox","İki kafalı, üç kollu eski Galaksi Başkanı"],["Marvin","Aşırı zeki ama sürekli depresyonda olan robot"]],place:"Uzayın derinlikleri ve Altın Kalp uzay gemisi",era:"Günümüz / Zamansız",ser:{k:"hhgttg",n:1},warn:[],fans:"Absürt İngiliz mizahı, zekice kelime oyunları ve eğlenceli bilimkurgu arayanlar.",hard:"Ciddi ve dramatik uzay operası bekleyenler.",tip:"Yanına mutlaka bir havlu al; nedenini ilk bölümlerde öğreneceksin.",tr:false},
+{id:"donusum",t:"Dönüşüm",a:"Franz Kafka",y:1915,g:"Klasik",p:96,pace:2,diff:2,mood:["dusun"],tags:["yabancılaşma","aile","absürt","psikolojik","kısa"],hook:"Pazarlamacı Gregor Samsa bir sabah huzursuz düşlerden uyandığında kendini yatağında dev bir böceğe dönüşmüş olarak bulur. İlk endişesi bedeni değil, işe geç kalacak olması ve ailesinin geçimidir.",first:"Edebiyat tarihinin en ünlü ilk cümlesi ve Gregor'un sırtüstü yatarken odasından çıkmaya çalışma çabası.",chars:[["Gregor Samsa","Ailesi için kendini feda etmiş, böceğe dönüşen genç adam"],["Grete Samsa","Başta Gregor'a bakan ama zamanla değişen kız kardeşi"],["Bay Samsa","Oğluna karşı sert ve tahammülsüz baba"]],place:"Samsa ailesinin apartman dairesi",era:"20. yüzyıl başları",ser:null,warn:[],fans:"Kısa ama insanın modern hayattaki yalnızlığını tokat gibi yüzüne vuran klasikler arayanlar.",hard:"Dönüşümün biyolojik veya fantastik bir açıklamasını bekleyenler.",tip:"Bir oturuşta okunur; Gregor'un değil, ailesinin geçirdiği değişime odaklan.",tr:false},
+{id:"ugultulu",t:"Uğultulu Tepeler",a:"Emily Brontë",y:1847,g:"Klasik",p:416,pace:2,diff:2,mood:["duygu","gerilim"],tags:["gotik","tutku","intikam","bozkır","aşk"],hook:"Yorkshire'ın rüzgârlı bozkırlarında iki malikâne arasında kuşaklar boyu süren yıkıcı bir tutku ve intikam hikâyesi. Yetim Heathcliff ile Catherine Earnshaw arasındaki fırtınalı aşk, sadece kendilerini değil çevrelerindeki herkesi yakar.",first:"Karda mahsur kalan kiracı Lockwood'un gece yarısı pencerede gördüğü ürpertici hayalet.",chars:[["Heathcliff","Sevgisi de nefreti de sınırsız, intikamla yaşayan adam"],["Catherine Earnshaw","Özgür ruhlu ama seçimleriyle trajediye yol açan genç kadın"],["Nelly Dean","İki ailenin de sırlarına tanıklık eden anlatıcı hizmetçi"]],place:"Yorkshire bozkırları, İngiltere",era:"18. yüzyıl sonu ve 19. yüzyıl başı",ser:null,warn:["psikolojik şiddet"],fans:"Karanlık, gotik atmosferli ve sarsıcı tutku hikâyeleri sevenler.",hard:"Romantik, nazik bir aşk romanı bekleyenler; buradaki aşk oldukça yıkıcı.",tip:"İki kuşak boyunca aynı isimler (Catherine, Linton, Hareton) tekrar ediyor; soy ağacına dikkat et.",tr:false},
+{id:"psikiyatrist",t:"Psikiyatrist",a:"Wulf Dorn",y:2009,g:"Gerilim",p:464,pace:3,diff:1,mood:["gerilim"],tags:["psikoloji","travma","gizem","ters köşe","hastane"],hook:"Psikiyatr Ellen Roth'un muayenehanesine gelen korku içindeki bir kadın hasta, 'Kara Adam' tarafından takip edildiğini söyler ve ertesi gün ortadan kaybolur. Ellen hastasını ararken kendi geçmişinin karanlık sırlarıyla yüzleşir.",first:"Korkudan titreyen gizemli bir hasta, hastane koridorlarında başlayan tedirginlik ve hızla tırmanan paranoya.",chars:[["Dr. Ellen Roth","Hastasını bulmak için her şeyi riske atan psikiyatr"],["Chris","Ellen'ın yanında durmaya çalışan meslektaşı ve sevgilisi"]],place:"Almanya'da bir psikiyatri kliniği ve çevresi",era:"Günümüz",ser:null,warn:["psikolojik gerilim","şiddet"],fans:"Hızlı okunan, ters köşeleri bol modern psikolojik gerilim sevenler.",hard:"Ağır edebi üslup arayanlar.",tip:"Gerilimi yüksek ve akıcı; bölüm sonlarındaki ipuçlarını kaçırmamaya çalış.",tr:false}
+);
+Object.assign(SERIES,{
+hp:{name:"Harry Potter",list:["Harry Potter ve Felsefe Taşı","Harry Potter ve Sırlar Odası","Harry Potter ve Azkaban Tutsağı","Harry Potter ve Ateş Kadehi","Harry Potter ve Zümrüdüanka Yoldaşlığı","Harry Potter ve Melez Prens","Harry Potter ve Ölüm Yadigârları"],note:"Yedi kitaplık seri; mutlaka sırayla okunmalı."},
+earthsea:{name:"Yerdeniz",list:["Yerdeniz Büyücüsü","Atuan Mezarları","En Uzak Sahil","Tehanu"],note:"İlk üç kitap Ged'in yolculuğunu tamamlar; sırayla okumak en iyisi."},
+kingkiller:{name:"Kralkatili Güncesi",list:["Rüzgârın Adı","Bilge Adamın Korkusu"],note:"Üçlemenin ilk kitabı; serinin final kitabı henüz yayımlanmadı."},
+foundation:{name:"Vakıf",list:["Vakıf","Vakıf ve İmparatorluk","İkinci Vakıf"],note:"Asimov'un klasik üçlemesinin ilk kitabı; yayın sırasıyla okunması önerilir."},
+hhgttg:{name:"Otostopçunun Galaksi Rehberi",list:["Otostopçunun Galaksi Rehberi","Evrenin Sonundaki Restoran","Hayat, Evren ve Her Şey"],note:"Radyo oyunundan doğan beş kitaplık 'üçleme'."}
+});
+
+const EXTRA={
+aklindan:{ed:"Verdon'ın ilk romanı, klasik “imkânsız suç” bulmacasını modern bir psikolojik gerilimle buluşturuyor. Asıl gücü çözümün zekâsında: hile yok, her ipucu masada. Gurney'in evliliği ve emeklilik ikilemi hikâyeye beklenmedik bir sıcaklık katıyor; serinin geri kalanı için sağlam bir zemin.",plus:["Sonuna kadar tahmin oyunu oynatan, adil bir bulmaca","Gerçek bir iç dünyası olan dedektif"],minus:["Orta bölümde soruşturma ayrıntıları temposu düşürebiliyor"],prof:[4,2,1,3,3],aw:["Yazarın ilk romanı; birçok dile çevrilerek uluslararası çok satan oldu"],ad:[]},
+gozlerini:{ed:"Serinin en karanlık ve en kalabalık vakalarından biri. Verdon bu kez tek bir bulmaca yerine katman katman açılan bir sır kuruyor; sabır isteyen ama emeğin karşılığını veren bir kitap. Gurney ile Madeleine arasındaki gerilim de ilk kitaba göre daha belirgin.",plus:["Çözüldükçe büyüyen, çok katmanlı bir vaka","Gurney ile Jack Hardwick'in sert ama keyifli ikiliği"],minus:["İlk kitaptan uzun; bazı sorgular tekrar ediyor","Ağır temalar içeriyor"],prof:[4,2,1,4,3],aw:[],ad:[]},
+kurt:{ed:"Seride gotik atmosferin en yoğun olduğu kitap: ıssız bir göl, kâbuslar ve doğaüstüne göz kırpan bir gizem. Verdon her şeyin akılcı bir açıklaması olduğu sözünü yine tutuyor; ama oraya varana kadar okuru epey ürpertiyor.",plus:["Ürkütücü, sisli bir atmosfer","Doğaüstü görünen olaylara akılcı bir çözüm"],minus:["Serinin önceki kitaplarını bilmeyen, karakterlerin geçmişinde biraz geride kalabilir"],prof:[4,2,1,4,3],aw:[],ad:[]},
+kardan:{ed:"Nesbø'nun en tanınan romanlarından biri ve İskandinav polisiyesinin vitrini. Kısa bölümler, ustaca yerleştirilmiş yanlış ipuçları ve soğuk bir Oslo kışı. Harry Hole'un kendi karanlığı da vaka kadar ilgi çekici; sayfa çevirtme gücü çok yüksek.",plus:["Çok güçlü bir tempo ve sürpriz yönetimi","Unutulmaz bir kötü karakter ve kış atmosferi"],minus:["Şiddet sahneleri ayrıntılı ve sert"],prof:[5,2,1,5,2],aw:[],ad:["The Snowman, sinema filmi (2017)"]},
+vesonra:{ed:"Polisiye tarihinin en cesur kurgularından biri: dedektif yok, kaçış yok, şüpheli listesi her bölümde kısalıyor. Christie karakterleri bilerek yüzeyde bırakıyor, çünkü asıl kahraman her sayfada artan tedirginlik. Bir oturuşta bitebilecek kadar sürükleyici.",plus:["Kusursuz kurulmuş bir kapalı mekân gizemi","Kısa ve çok sürükleyici"],minus:["Karakterler derinlikten çok işlev için var"],prof:[5,1,1,4,2],aw:["Tüm zamanların en çok satan polisiye romanlarından biri olarak gösterilir"],ad:["Sinema filmi (1945)","BBC mini dizisi (2015)"]},
+orient:{ed:"Christie'nin en ünlü Poirot romanı; sorgu sahnelerinin bir ustalık dersine dönüştüğü bir kitap. Kar altında kalmış lüks bir tren, birbirinden renkli yolcular ve okuru ahlaki bir soruyla baş başa bırakan bir çözüm. Yolculuğun İstanbul'dan başlaması da ayrı bir keyif.",plus:["Klasik polisiyenin en zarif örneklerinden","Sonu tartışmaya açan ahlaki bir boyut"],minus:["Hareket çok az; sahnelerin çoğu sorgu"],prof:[3,2,2,2,3],aw:[],ad:["Sidney Lumet filmi (1974)","Kenneth Branagh filmi (2017)"]},
+baskerville:{ed:"Holmes'un en atmosferik macerası: sisli bozkır, bir aile laneti ve geceleri duyulan bir uluma. Doyle burada polisiyeyi gotik bir korku hikâyesiyle harmanlıyor. Watson'ın öne çıktığı bölümler, Holmes'a farklı bir pencereden bakmayı sağlıyor.",plus:["Gotik atmosferle klasik polisiyenin buluşması","Holmes'a başlamak için ideal uzunluk"],minus:["Eski üslup bazı okurlara ağır gelebilir"],prof:[4,1,1,3,2],aw:[],ad:["En çok uyarlanan Holmes hikâyelerinden; sayısız film ve dizi"]},
+ejderha:{ed:"Bir aile sırrı, bir finans skandalı ve edebiyatın en akılda kalan karakterlerinden Lisbeth Salander. Larsson yavaş bir başlangıçtan sonra adeta vites büyütüyor. Toplumsal eleştirisi güçlü, içeriği de bir o kadar sert bir kitap.",plus:["Lisbeth Salander gibi unutulmaz bir karakter","Araştırma sahneleri çok zevkli"],minus:["İlk 100 sayfa ağır ilerliyor","Cinsel şiddet sahneleri içeriyor"],prof:[4,2,1,5,3],aw:["Cam Anahtar Ödülü (İskandinav polisiye ödülü), 2006"],ad:["İsveç yapımı film (2009)","David Fincher filmi (2011)"]},
+kuzular:{ed:"Psikolojik gerilimin ölçüsü sayılan kitap. Clarice ile Lecter arasındaki görüşmeler, iki zekânın satranç oyunu gibi okunuyor. Harris hem bir av hikâyesi hem de genç bir kadının erkek egemen bir kurumda kendini kanıtlama mücadelesini anlatıyor.",plus:["Edebiyatın en ikonik karşılaşmalarından biri","Sıkı, boşluk bırakmayan tempo"],minus:["Rahatsız edici suç ayrıntıları var"],prof:[5,2,1,5,3],aw:["Bram Stoker Ödülü, 1988"],ad:["Jonathan Demme filmi (1991); beş ana dalda Oscar kazandı"]},
+kayipkiz:{ed:"Bir kayıp vakası gibi başlayıp evlilik üzerine acımasız bir hicve dönüşen roman. Flynn iki anlatıcıyla okuru sürekli taraf değiştirmeye zorluyor; kitabın ortasındaki dönüş, çağdaş gerilimin en çok konuşulan anlarından.",plus:["Ustaca kurgulanmış ters köşeler","Keskin, kara mizahlı bir dil"],minus:["Sevilecek karakter arayan hayal kırıklığı yaşayabilir"],prof:[5,2,3,4,3],aw:[],ad:["David Fincher filmi (2014); senaryoyu yazarın kendisi yazdı"]},
+davinci:{ed:"Bir film gibi kurgulanmış, bölüm sonlarında okuru bırakmayan bir şifre avı. Sanat tarihi, simgeler ve gizli cemiyetler hikâyeyi renklendiriyor; tarihî iddiaların önemli bir kısmının kurgu olduğunu akılda tutmak gerek. Edebi değil, eğlence odaklı bir okuma.",plus:["Çok hızlı tempo ve kısa bölümler","Sanat eserleri üzerinden bulmaca çözme keyfi"],minus:["Karakterler ve diyaloglar yer yer yüzeysel"],prof:[4,1,1,2,2],aw:[],ad:["Ron Howard filmi (2006)"]},
+istanbul:{ed:"Polisiye kurguyla İstanbul'un katman katman tarihini iç içe geçiren bir şehir romanı. Cinayetlerin peşinde gezerken Byzantion'dan bugüne uzanan bir kent rehberi de okuyorsunuz. Nevzat ve ekibinin sıcaklığı hikâyeye insani bir yüz katıyor.",plus:["Polisiye ile şehir tarihini birleştiren özgün yapı","Sıcak, sevimli bir polis ekibi"],minus:["Tarih anlatımları kimi okura uzun gelebilir"],prof:[3,3,1,3,4],aw:[],ad:[]},
+kirmizi:{ed:"Hem bir cinayet romanı hem de Doğu ile Batı'nın sanat anlayışları üzerine bir düşünce kitabı. Her bölümde başka bir anlatıcının konuşması, kitabı bir minyatür gibi parça parça birleştiriyor. Sabır istiyor ama karşılığında çok zengin bir dünya sunuyor.",plus:["Çok sesli, özgün bir anlatım","Tarih, sanat ve polisiyenin birleşimi"],minus:["Yavaş tempo; uzun düşünsel bölümler var"],prof:[3,3,2,3,5],aw:["Uluslararası IMPAC Dublin Edebiyat Ödülü, 2003"],ad:[]},
+kurk:{ed:"Kısa ama insanın içine işleyen bir roman. Sabahattin Ali yalnızlığı ve dile getirilemeyen aşkı hem sade hem de son derece incelikli bir dille anlatıyor. Raif Efendi'nin defteri, okuru günlerce peşinden sürükleyen cinsten.",plus:["Duygusal açıdan güçlü, yoğun bir hikâye","Bir iki oturuşta bitirilebilir"],minus:["Olay örgüsünden çok iç dünyaya odaklı"],prof:[1,5,1,3,4],aw:["2010'larda yeniden keşfedildi ve yıllarca Türkiye'nin en çok satan kitapları arasında kaldı"],ad:[]},
+tutunamayanlar:{ed:"Türk edebiyatının en cesur romanlarından biri. Atay, ironi, mizah ve biçim oyunlarıyla düzene uyum sağlayamayanların dünyasını anlatıyor. Kolay bir okuma değil; ama sabredene hem çok güldüren hem çok düşündüren bir kitap.",plus:["İroni ve mizahla dolu, eşsiz bir dil","Türk romanında çığır açan biçimsel cesaret"],minus:["Uzun ve deneysel; dikkat ve sabır istiyor"],prof:[1,4,4,3,5],aw:["1970 TRT Roman Ödülü (kitap yayımlanmadan önce)"],ad:[]},
+incememed:{ed:"Anadolu edebiyatının destanı. Yaşar Kemal, haksızlığa başkaldıran bir gencin hikâyesini Çukurova'nın ve Torosların nefes kesen doğasıyla birlikte anlatıyor. Masal gibi akan dili, karakterlerini efsaneye dönüştürüyor.",plus:["Destansı bir hikâye ve unutulmaz doğa betimlemeleri","Adalet ve direniş üzerine güçlü bir anlatı"],minus:["Uzun betimlemeler temposu yavaşlatabilir"],prof:[3,4,1,3,3],aw:["Varlık Roman Armağanı, 1955","Yaklaşık kırk dile çevrildi"],ad:["Peter Ustinov filmi (1984)"]},
+"1984":{ed:"Gözetim, propaganda ve dilin manipülasyonu üzerine yazılmış belki de en etkili roman. Büyük Birader, çiftdüşün, Yenisöylem gibi kavramları gündelik dile kadar girdi. Karanlık ama okunması gereken bir uyarı.",plus:["Günümüzle bağ kurulacak güçlü fikirler","Kavramları akılda kalan, öğretici bir kurgu"],minus:["İç karartıcı; umutlu bir son yok"],prof:[3,3,1,5,5],aw:[],ad:["Michael Radford filmi (1984)"]},
+damizlik:{ed:"Distopya edebiyatının modern klasiği. Atwood büyük sistemleri anlatmak yerine tek bir kadının gündelik hayatına ve hafızasına odaklanıyor; bu da kitabı çok daha ürkütücü kılıyor. Parçalı anlatım okuru da anlatıcının belirsizliğine ortak ediyor.",plus:["Ürkütücü derecede gerçekçi bir distopya","Şiirsel ve katmanlı bir anlatım"],minus:["Ağır temalar; yavaş ve içe dönük tempo"],prof:[3,4,1,5,5],aw:["Arthur C. Clarke Ödülü, 1987","Booker Ödülü kısa listesi, 1986"],ad:["Hulu dizisi (2017)"]},
+dune:{ed:"Bilimkurgunun en büyük yapıtlarından biri. Herbert siyaset, din, ekoloji ve iktidar üzerine dev bir dünya kuruyor; Arrakis'in çölü neredeyse bir karakter. Başlangıçtaki terim yoğunluğunu aştıktan sonra bırakması güç bir destana dönüşüyor.",plus:["Eşsiz derinlikte bir dünya kurgusu","Siyasi entrikalar ve büyüleyici çöl ekolojisi"],minus:["İlk bölümler terim ve isim yoğun"],prof:[3,2,1,3,5],aw:["Nebula Ödülü, 1965","Hugo Ödülü, 1966"],ad:["David Lynch filmi (1984)","Denis Villeneuve filmleri (2021, 2024)"]},
+uccisim:{ed:"Fikirleri büyük bir bilimkurgu: Kültür Devrimi'nden bugünün bilim dünyasına uzanan bir hikâye ve insanlığın en temel sorularından birine cesur bir cevap. Karakterler fikirlerin gerisinde kalabiliyor ama vizyonu nefes kesici.",plus:["Bilime dayanan, gerçekten özgün fikirler","Çin tarihinin az bilinen bir dönemine bakış"],minus:["Fizik anlatımları yer yer yoğun"],prof:[3,2,1,3,5],aw:["Hugo Ödülü, 2015 (en iyi roman)"],ad:["Çin yapımı dizi Three-Body (2023)","Netflix dizisi 3 Body Problem (2024)"]},
+marsli:{ed:"Hayatta kalma hikâyesini bilimle ve bolca mizahla anlatan son derece eğlenceli bir roman. Watney'in alaycı günlükleri en gergin anlarda bile güldürüyor. Bilimkurguya başlamak isteyen biri için ideal bir kapı.",plus:["Komik ve sürükleyici anlatım","Bilimi heyecan verici hale getiriyor"],minus:["Teknik hesaplar herkese hitap etmeyebilir"],prof:[4,2,5,1,3],aw:["Yazar kitabı önce kendi internet sitesinde bölüm bölüm yayımladı"],ad:["Ridley Scott filmi (2015)"]},
+kucukprens:{ed:"Çocuklar için yazılmış gibi görünen ama asıl büyüklere seslenen bir masal. Dostluk, sorumluluk ve neyin gerçekten önemli olduğu üzerine sade cümlelerle derin sorular soruyor. Hayatın farklı dönemlerinde yeniden okundukça yeni anlamlar kazanıyor.",plus:["Kısa, şiirsel ve derin","Her yaşta yeniden okunabilir"],minus:["Somut bir olay örgüsü arayana fazla soyut gelebilir"],prof:[1,5,2,1,4],aw:["Yüzlerce dile çevrildi; dünyanın en çok çevrilen kitaplarından biri"],ad:["Animasyon filmi (2015)"]},
+satranc:{ed:"Zweig'ın son eseri; kısa ama nefes kesici bir psikolojik gerilim. Bir satranç oyunu üzerinden, yalnızlaştırmanın insan zihnine neler yapabileceğini anlatıyor. Bir oturuşta okunuyor ama etkisi uzun süre kalıyor.",plus:["Çok yoğun, etkileyici bir kısa roman","Satranç bilmeden de rahatça okunur"],minus:["Bu kadar kısa olması bazı okurlarda yarım kalmışlık hissi bırakabilir"],prof:[4,3,1,4,5],aw:["Yazarın ölümünden kısa süre sonra, 1942'de yayımlandı"],ad:["Sinema filmi (1960)","Sinema filmi (2021)"]},
+sucveceza:{ed:"Bir suçun ardından insan vicdanının içine yapılan uzun bir yolculuk. Dostoyevski, Raskolnikov'un ateşli zihnini o kadar yakından anlatıyor ki okur da onunla birlikte terliyor. Klasiklerin en okunur ve en gerilimli olanlarından biri.",plus:["Eşsiz psikolojik derinlik","Porfiri ile Raskolnikov arasındaki kedi fare oyunu"],minus:["Uzun diyaloglar ve Rus isimleri yorabilir"],prof:[4,4,1,4,5],aw:["Dünya edebiyatının en çok okunan klasiklerinden"],ad:["Sayısız film, dizi ve tiyatro uyarlaması"]},
+ripley:{ed:"Okuru bir anti-kahramanın yanına oturtan ve ona istemeden de olsa taraf tutturan ürkütücü bir roman. Highsmith gerilimi suçun kendisinden değil, Tom'un yakalanıp yakalanmayacağından kuruyor. İtalya'nın güneşli kıyılarıyla karanlık iç dünya arasındaki zıtlık çok etkili.",plus:["Unutulmaz, karmaşık bir anti-kahraman","Sinsi, giderek artan gerilim"],minus:["Ahlaki açıdan rahatsız edici bir bakış açısı"],prof:[4,2,2,4,3],aw:["Grand Prix de Littérature Policière (Fransa), 1957"],ad:["Plein Soleil (1960)","Anthony Minghella filmi (1999)","Netflix dizisi Ripley (2024)"]},
+sahildekafka:{ed:"Murakami'nin dünyasına girmek için en iyi kapılardan biri: konuşan kediler, gökten yağan balıklar ve iki ayrı yolculuğun gizemli kesişimi. Her şeyi açıklamayan ama okuru uzun süre düşündüren bir rüya romanı.",plus:["Büyüleyici, rüya gibi bir atmosfer","Unutulmaz yan karakterler"],minus:["Bazı sırların cevapsız kalması herkesi tatmin etmeyebilir"],prof:[3,3,2,3,5],aw:["Dünya Fantazi Ödülü (World Fantasy Award), 2006","New York Times'ın 2005'in en iyi 10 kitabı listesinde"],ad:[]},
+simyaci:{ed:"Bir hayalin peşinden gitmek üzerine sade, masalsı bir anlatı. Hayatın bir döneminde herkesin ihtiyaç duyabileceği türden umut veren bir kitap; kimine göre fazla basit, kimine göre hayat değiştirici.",plus:["Kısa, akıcı ve umut verici","Altı çizilecek pek çok cümle"],minus:["Bazı okurlara fazla öğüt verici gelebilir"],prof:[1,4,1,1,4],aw:["Dünyada en çok satan ve en çok çevrilen kitaplardan biri"],ad:[]},
+yuzuk:{ed:"Modern fantastik edebiyatın temel taşı. Tolkien kendi dilleri, tarihi ve haritalarıyla eksiksiz bir dünya kuruyor; Shire'ın huzurundan Moria'nın karanlığına uzanan yolculuk, dostluğun ve cesaretin hikâyesi. Yavaş açılıyor ama içine girince bırakmak zor.",plus:["Eşsiz derinlikte bir dünya","Dostluk ve cesaret üzerine zamansız bir hikâye"],minus:["Başlangıç uzun ve yavaş"],prof:[3,4,2,3,3],aw:["Modern fantastik edebiyatın en etkili eserlerinden"],ad:["Peter Jackson filmi (2001); dört Oscar kazandı"]}
+};
+const AUTH={
+"John Verdon":"1942 doğumlu ABD'li yazar. Uzun yıllar Manhattan'da reklamcılık sektöründe yöneticilik yaptı, sonra New York eyaletinin kırsalına yerleşip polisiye yazmaya başladı. Dave Gurney serisi pek çok dile çevrildi.",
+"Jo Nesbø":"1960 doğumlu Norveçli yazar. Yazarlıktan önce futbolcu, ekonomist ve borsacı olarak çalıştı; Di Derre grubunun da solisti. Harry Hole serisiyle İskandinav polisiyesinin en tanınan isimlerinden biri oldu.",
+"Agatha Christie":"1890–1976, İngiliz yazar; “polisiyenin kraliçesi” olarak anılır. Hercule Poirot ve Miss Marple'ın yaratıcısı, tüm zamanların en çok satan romancılarından biri.",
+"Arthur Conan Doyle":"1859–1930, İskoç yazar ve hekim. Sherlock Holmes ile Dr. Watson'ı yaratarak modern dedektif öyküsünün kalıbını belirledi.",
+"Stieg Larsson":"1954–2004, İsveçli gazeteci ve yazar. Yıllarca araştırmacı gazetecilik yaptı; Millennium kitapları ölümünden sonra yayımlanıp dünya çapında ün kazandı.",
+"Thomas Harris":"1940 doğumlu ABD'li yazar. Associated Press'te suç muhabiri olarak çalıştı; Hannibal Lecter karakteriyle psikolojik gerilimin en tanınan yazarlarından biri oldu.",
+"Gillian Flynn":"1971 doğumlu ABD'li yazar. Uzun süre Entertainment Weekly dergisinde yazdı; Kayıp Kız'ın film senaryosunu da kendisi kaleme aldı.",
+"Dan Brown":"1964 doğumlu ABD'li yazar. Yazarlıktan önce İngilizce öğretmenliği yaptı; Robert Langdon serisiyle dünyanın en çok satan yazarlarından biri oldu.",
+"Ahmet Ümit":"1960 Gaziantep doğumlu yazar. Türk polisiyesinin en çok okunan isimlerinden; romanlarında polisiye kurguyu tarih ve şehir anlatısıyla birleştirir.",
+"Orhan Pamuk":"1952 İstanbul doğumlu romancı. 2006'da Nobel Edebiyat Ödülü'nü kazandı; kitapları onlarca dile çevrildi.",
+"Sabahattin Ali":"1907–1948, öykücü ve romancı. Öğretmenlik yaptı; Kuyucaklı Yusuf, İçimizdeki Şeytan ve Kürk Mantolu Madonna Türk edebiyatının en sevilen romanları arasında.",
+"Oğuz Atay":"1934–1977, İnebolu doğumlu yazar ve inşaat mühendisi; İstanbul Teknik Üniversitesi'nde öğretim üyesiydi. Tutunamayanlar ile Türk edebiyatında modern ve postmodern anlatının öncüsü sayılır.",
+"Yaşar Kemal":"1923–2015, Osmaniye doğumlu romancı; asıl adı Kemal Sadık Gökçeli. Çukurova'yı ve Anadolu insanını anlatan romanlarıyla dünya çapında tanındı.",
+"George Orwell":"1903–1950, İngiliz yazar ve gazeteci; asıl adı Eric Arthur Blair. Hayvan Çiftliği ve 1984 ile siyasi kurgunun en etkili isimlerinden biri.",
+"Margaret Atwood":"1939 doğumlu Kanadalı yazar ve şair. Booker Ödülü'nü iki kez kazandı: Kör Suikastçı ve Ahitler ile.",
+"Frank Herbert":"1920–1986, ABD'li yazar ve gazeteci. Dune'u yazmadan önce yıllarca gazetecilik yaptı; ekolojiye duyduğu ilgi romanın merkezinde.",
+"Liu Cixin":"1963 doğumlu Çinli bilimkurgu yazarı. Uzun yıllar bir elektrik santralinde mühendis olarak çalıştı; Hugo Ödülü'nü kazanan ilk Asyalı romancı.",
+"Andy Weir":"1972 doğumlu ABD'li yazar ve eski yazılım mühendisi. Marslı'yı önce kendi internet sitesinde bölüm bölüm yayımladı.",
+"Antoine de Saint-Exupéry":"1900–1944, Fransız yazar ve pilot. Havacılık deneyimlerini kitaplarına taşıdı; 1944'te bir keşif uçuşunda kayboldu.",
+"Stefan Zweig":"1881–1942, Avusturyalı yazar. Biyografileri ve kısa romanlarıyla tanındı; Nazizm yüzünden ülkesini terk etti ve sürgünde öldü.",
+"Fyodor Dostoyevski":"1821–1881, Rus romancı. Sibirya'da sürgün ve kürek cezası yaşadı; insan psikolojisini derinlemesine işleyen romanlarıyla dünya edebiyatının devlerinden.",
+"Patricia Highsmith":"1921–1995, ABD'li yazar. İlk romanı Trendeki Yabancılar Hitchcock tarafından filme alındı; beş Ripley romanı yazdı.",
+"Haruki Murakami":"1949 doğumlu Japon yazar. Yazar olmadan önce Tokyo'da bir caz kulübü işletti; gerçeküstü öğelerle dolu romanları dünyada çok okunuyor.",
+"Paulo Coelho":"1947 doğumlu Brezilyalı yazar. Simyacı ile dünyanın en çok okunan yazarlarından biri oldu.",
+"J.R.R. Tolkien":"1892–1973, İngiliz yazar ve dilbilimci; Oxford Üniversitesi'nde profesördü. Hobbit ve Yüzüklerin Efendisi ile modern fantastiği şekillendirdi."
+};
+/* 14 kitaplık paketin editör notları ve yazar bilgileri */
+Object.assign(EXTRA,{
+saatleri:{ed:"Türk edebiyatının en keskin ve zarif hicivlerinden biri. Tanpınar, Doğu ile Batı arasında sıkışmış toplumun kurum yaratma tutkusunu gülünç ama derin bir kurguyla anlatıyor. Halit Ayarcı karakteri unutulmaz.",plus:["Zekice kurgulanmış toplumsal ironi ve mizah","Zengin, edebi bir Türkçe"],minus:["Yavaş açılır; sabır isteyen uzun cümleler var"],prof:[1,2,5,2,5],aw:[],ad:[]},
+puslu:{ed:"Osmanlı İstanbul'unu rüyalar, felsefe ve macera ile yeniden kuran büyüleyici bir roman. İhsan Oktay Anar'ın kendine özgü dili, okuru ilk sayfadan bambaşka bir zamanın içine çekiyor.",plus:["Eşsiz bir dil ve masalsı İstanbul atmosferi","Felsefi altyapıyı sürükleyici bir macerayla birleştiriyor"],minus:["Eski kelimeler ve argo ifadeler ilk sayfalarda alışma süresi isteyebilir"],prof:[3,2,3,3,5],aw:[],ad:["Çizgi roman uyarlaması yapıldı (İlban Ertem, 2015)"]},
+askimemnu:{ed:"Türk romanının teknik açıdan ilk modern başyapıtı. Uşaklıgil, yasak bir aşkın anatomisini karakterlerin psikolojik çatışmaları ve Boğaziçi yalısının boğucu atmosferi üzerinden ustalıkla kuruyor.",plus:["Derin psikolojik çözümlemeler","Güçlü mekan ve dönem atmosferi"],minus:["Ağır tempo; olaydan çok ruh halleri ön planda"],prof:[2,5,1,4,4],aw:[],ad:["TRT dizisi (1975)","Kanal D dizisi (2008)"]},
+serenad:{ed:"Tarihin unutulmuş bir trajedisini sıcak bir dostluk ve aşk hikâyesiyle buluşturan çok akıcı bir roman. Hem merak unsuru diri tutuluyor hem de duygusal etkisi yüksek.",plus:["Çok akıcı ve duygusal anlatım","Az bilinen tarihî olaylara ışık tutuyor"],minus:["Edebi açıdan sade; derin dil oyunları bekleyenlere düz gelebilir"],prof:[3,5,1,3,4],aw:[],ad:[]},
+harrypotter1:{ed:"Modern çocuk ve gençlik edebiyatını değiştiren fenomenin başlangıcı. Sıcak dostluklar, zekice kurulmuş bir büyü okulu ve merak uyandıran bir gizemle her yaştan okuru yakalıyor.",plus:["Büyüleyici ve sıcak bir dünya kurgusu","Çok akıcı, bir çırpıda okunan tempo"],minus:["İlk kitap olduğu için tonu sonraki kitaplara göre daha çocuksu"],prof:[3,4,4,2,2],aw:["Nestlé Smarties Kitap Ödülü, 1997"],ad:["Chris Columbus filmi (2001)"]},
+yerdeniz:{ed:"Fantastik edebiyatın en bilge romanlarından biri. Le Guin, canavarlarla savaşmak yerine insanın kendi karanlığı ve kibriyle yüzleşmesini anlatıyor. Kısa ama etkisi devasa.",plus:["Şiirsel, duru bir anlatım","Felsefi derinliği yüksek bir büyü sistemi"],minus:["Uzun savaş sahneleri arayanlara fazla sakin gelebilir"],prof:[3,3,1,3,5],aw:["Boston Globe-Horn Book Ödülü, 1969"],ad:[]},
+ruzgarinadi:{ed:"Modern fantastiğin en iyi anlatıcılarından biriyle tanışmak isteyenler için. Kvothe'nin müzik tutkusu, yoksulluktan Üniversite'ye uzanan mücadelesi ve efsanelerin ardındaki gerçekler su gibi akıyor.",plus:["Sürükleyici birinci ağız anlatım ve güçlü atmosfer","Müzik ve büyü sisteminin özgünlüğü"],minus:["Serinin üçüncü kitabı henüz çıkmadığı için hikâye yarım kalıyor"],prof:[4,4,3,3,3],aw:["Quill Ödülü, 2007"],ad:[]},
+cesuryenidunya:{ed:"İnsanların acıyla değil, haz ve tüketimle köleleştirildiği bir geleceği 1932'den gören sarsıcı bir öngörü. Günümüz dünyasına baktıkça ürkütücü derecede tanıdık gelen ayrıntılarla dolu.",plus:["Zamanının çok ötesinde felsefi ve sosyolojik öngörüler","Kısa ve yoğun"],minus:["Karakterler fikirlerin taşıyıcısı olarak kurgulanmış"],prof:[2,2,2,4,5],aw:[],ad:["Televizyon ve dizi uyarlamaları (1980, 1998, 2020)"]},
+fahrenheit:{ed:"Kitapların yakıldığı, duvar boyutundaki ekranların insanları uyuşturduğu bir dünyada uyanışın hikâyesi. Bradbury'nin şiirsel dili, kitabı hem bir uyarı hem de edebiyata yazılmış bir aşk mektubu yapıyor.",plus:["Kısa, şiirsel ve çarpıcı anlatım","Akılda kalıcı sahneler"],minus:["Bazı bölümler oldukça soyut ve sembolik"],prof:[4,3,1,4,5],aw:["Retro Hugo Ödülü, 2004"],ad:["François Truffaut filmi (1966)","HBO filmi (2018)"]},
+vakif:{ed:"Bilimkurgu tarihinin en büyük fikirlerinden biri: bireyleri değil, milyarlarca insanın davranışını matematikle öngören psikotarih. Aksiyon yerine zekâ, diplomasi ve stratejiyle ilerleyen bir klasik.",plus:["Özgün ve büyük ölçekli bilimkurgu fikri","Zekâ oyunlarına dayalı kriz çözümleri"],minus:["Karakter derinliği az; zaman atlamaları yüzünden karakterler sık değişiyor"],prof:[3,1,2,2,5],aw:["Tüm Zamanların En İyi Serisi Hugo Ödülü, 1966"],ad:["Apple TV+ dizisi Foundation (2021)"]},
+otostopcu:{ed:"Bilimkurgunun en komik kitabı. Uzay yolculuğu klişelerini tamamen tersyüz eden, her sayfasında absürt bir espri veya felsefi bir taşlama barındıran kült bir klasik.",plus:["Eşsiz mizah anlayışı ve yaratıcı fikirler","Çok hızlı ve eğlenceli okuma"],minus:["Olay örgüsü bilinçli olarak dağınık ve absürt"],prof:[2,1,5,1,3],aw:[],ad:["BBC dizisi (1981)","Sinema filmi (2005)"]},
+donusum:{ed:"Modern edebiyatın en sarsıcı metinlerinden biri. Gregor Samsa'nın trajedisi üzerinden insanın ailesine ve topluma yalnızca 'faydalı olduğu sürece' değer görmesini acımasız bir sadelikle anlatıyor.",plus:["Çok kısa ama unutulmaz bir etki","Evrensel ve derin bir yabancılaşma metaforu"],minus:["Karanlık ve boğucu atmosfer"],prof:[2,4,2,5,5],aw:[],ad:[]},
+ugultulu:{ed:"İngiliz edebiyatının en vahşi ve tutkulu romanı. Rüzgârlı bozkırlar, hayaletler ve nesiller boyu süren bir intikamla gotik edebiyatın zirvesi.",plus:["Unutulmaz gotik atmosfer ve tutku","Çok katmanlı anlatıcı kurgusu"],minus:["Sevimli karakter bulmak zor; tekrar eden isimler dikkat istiyor"],prof:[4,5,1,5,4],aw:[],ad:["William Wyler filmi (1939)","Andrea Arnold filmi (2011)"]},
+psikiyatrist:{ed:"İlk sayfadan itibaren merakı yüksek tutan, psikiyatri kliniği atmosferini başarıyla kullanan tempolu bir gerilim. Sürpriz sonları seven okurlar için birebir.",plus:["Çok yüksek tempo ve merak duygusu","Klinik psikoloji atmosferi"],minus:["Bazı tesadüfler zorlama gelebilir"],prof:[5,2,1,4,2],aw:[],ad:[]}
+});
+Object.assign(AUTH,{
+"Ahmet Hamdi Tanpınar":"1901–1962, şair, romancı ve edebiyat tarihçisi. İstanbul Üniversitesi'nde edebiyat profesörlüğü yaptı; Huzur ve Saatleri Ayarlama Enstitüsü ile Türk romanının zirvelerinden biri.",
+"İhsan Oktay Anar":"1960 Yozgat doğumlu yazar ve felsefe akademisyeni. Osmanlı tarihini felsefe, mizah ve fantastik öğelerle harmanladığı romanlarıyla modern Türk edebiyatında ayrı bir yer edindi.",
+"Halit Ziya Uşaklıgil":"1866–1945, Servet-i Fünun döneminin en önemli romancısı. Mai ve Siyah ile Aşk-ı Memnu, Batılı anlamda modern Türk romanının ilk büyük örnekleri kabul edilir.",
+"Zülfü Livaneli":"1946 Ilgın doğumlu müzisyen, yazar ve yönetmen. Serenad, Kardeşimin Hikâyesi ve Huzursuzluk gibi romanları birçok dile çevrildi.",
+"J.K. Rowling":"1965 doğumlu İngiliz yazar. Harry Potter serisi dünya çapında 500 milyondan fazla satarak tüm zamanların en çok okunan kitap serilerinden biri oldu.",
+"Ursula K. Le Guin":"1929–2018, ABD'li bilimkurgu ve fantastik edebiyat yazarı. Yerdeniz ve Mülksüzler gibi eserleriyle türe edebi ve felsefi derinlik kazandırdı.",
+"Patrick Rothfuss":"1973 doğumlu ABD'li fantastik edebiyat yazarı. İlk romanı Rüzgârın Adı ile modern epik fantezinin en çok konuşulan isimlerinden biri oldu.",
+"Aldous Huxley":"1894–1963, İngiliz yazar ve düşünür. Bilim ve teknolojinin insan doğası üzerindeki etkilerini sorguladığı Cesur Yeni Dünya ile tanındı.",
+"Ray Bradbury":"1920–2012, ABD'li yazar. Fahrenheit 451 ve Mars Yıllıkları ile 20. yüzyıl spekülatif kurgusunun en şiirsel isimlerinden biri.",
+"Isaac Asimov":"1920–1992, Rus asıllı ABD'li yazar ve biyokimya profesörü. Vakıf ve Robot serileriyle modern bilimkurgunun kurallarını şekillendirdi.",
+"Douglas Adams":"1952–2001, İngiliz yazar ve mizahçı. BBC için yazdığı radyo oyunundan uyarladığı Otostopçunun Galaksi Rehberi ile bilimkurgu mizahının kült ismi oldu.",
+"Franz Kafka":"1883–1924, Prag doğumlu Almanca yazan yazar. Dönüşüm, Dava ve Şato ile modern insanın bürokrasi ve toplum karşısındaki çaresizliğini anlattı.",
+"Emily Brontë":"1818–1848, İngiliz yazar ve şair. Yalnızca 30 yıl yaşadı ve tek romanı Uğultulu Tepeler ile dünya edebiyat tarihine geçti.",
+"Wulf Dorn":"1969 doğumlu Alman gerilim yazarı. Yazarlıktan önce uzun yıllar bir psikiyatri kliniğinde çalıştı; mesleki deneyimlerini psikolojik gerilim romanlarına taşıdı."
+});
+DEFAULT.forEach(b=>Object.assign(b,EXTRA[b.id]||{}));
+
+const CV={aklindan:10745769,gozlerini:12228734,kurt:10721496,kardan:10851319,vesonra:15244938,orient:13908815,baskerville:12212424,ejderha:12229027,kuzular:12130825,kayipkiz:12114295,davinci:12722386,istanbul:12210465,kirmizi:1054459,kurk:10848013,tutunamayanlar:7242417,incememed:7319125,"1984":9267242,damizlik:10848888,dune:12227029,uccisim:10851222,marsli:11447888,kucukprens:10708272,satranc:12226114,sucveceza:10736127,ripley:12296220,sahildekafka:4982600,simyaci:12296155,yuzuk:12308941};
+DEFAULT.forEach(b=>{b.cv=CV[b.id]||null});
+const PAL=[["#23395b","#f2c14e","#ffffff"],["#c08a2e","#1f1517","#1f1517"],["#e9e2d0","#7a1f2b","#2a1d1f"],["#2b2b2e","#d9cfb8","#ffffff"],["#5b2a4e","#f2c14e","#ffffff"],["#1f5c5a","#e9e2d0","#ffffff"],["#3d4a52","#f2c14e","#ffffff"],["#b23a3a","#f8efe0","#ffffff"],["#0f2a3a","#9fc6d6","#ffffff"],["#d9c7a4","#23395b","#1f1517"]];
+const GENRES=["Polisiye","Gerilim","Klasik","Türk edebiyatı","Distopya","Bilimkurgu","Fantastik","Roman","Diğer"];
+const MOODS={gerilim:"Gerilim",dusun:"Düşündürsün",kacis:"Başka bir dünya",duygu:"Duygulanayım",hafif:"Hafif ve akıcı"};
+const PACE=["","Ağır","Dengeli","Hızlı"],DIFF=["","Kolay","Orta","Zorlayıcı"];
+const SEED={aklindan:{s:"done",r:5},kurt:{s:"done",r:5},kardan:{s:"reading",pg:140},dune:{s:"want"},kuzular:{s:"want"}};
+
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let books=store.get("oo-books",null)||clone(DEFAULT);
+/* sitenin kataloğuna sonradan eklenen kitaplar, tarayıcıda kayıtlı eski katalogda da görünsün (bilerek silinenler hariç) */
+const delIds=new Set(store.get("oo-del",[]));const saveDel=()=>store.set("oo-del",[...delIds]);
+{const have=new Set(books.map(b=>b.id));DEFAULT.forEach(d=>{if(!have.has(d.id)&&!delIds.has(d.id))books.push(clone(d))})}
+books.forEach(b=>{if(b.cv==null&&CV[b.id])b.cv=CV[b.id];const x=EXTRA[b.id];if(x)for(const k in x)if(b[k]==null)b[k]=x[k]});
+let shelf=store.get("oo-shelf",null);let seeded=!shelf;if(!shelf)shelf=clone(SEED);
+let st=Object.assign({ppd:30,pph:40},store.get("oo-set",{}));
+const ccache=store.get("oo-cov",{});
+let revs=store.get("oo-rev",{});const saveR=()=>store.set("oo-rev",revs);
+/* Okumadan Önce server: same address by default, or the address in <meta name="api-base"> */
+const API=((document.querySelector('meta[name="api-base"]')||{}).content||"").replace(/\/$/,"")+"/api";
+let apiOK=null;const mytok=store.get("oo-mytok",{});const saveTok=()=>store.set("oo-mytok",mytok);
+async function api(path,opt={}){const r=await fetch(API+path,{credentials:"include",...opt,headers:{...(opt.body?{"Content-Type":"application/json"}:{}),...(opt.headers||{})}});let j=null;if(r.status!==204){try{j=await r.json()}catch(e){}}if(!r.ok){const err=new Error(j&&j.error?j.error.message:`Sunucu hatası (${r.status})`);err.status=r.status;err.details=j&&j.error&&j.error.details;throw err}return j}
+const saveB=()=>store.set("oo-books",books.filter(b=>!b.community));
+const saveS=()=>{seeded=false;if(me){queueSync();return}store.set("oo-shelf",shelf)};
+const saveSet=()=>{store.set("oo-set",st);if(me)queueSettings()};
+
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const app=$("#app");
+const h=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const low=s=>String(s||"").toLocaleLowerCase("tr");
+const byId=id=>books.find(b=>b.id===id);
+const hs=s=>{let x=7;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x};
+const pal=b=>PAL[hs(b.id)%PAL.length];
+const vars=b=>{const p=pal(b);return `--cb:${p[0]};--ca:${p[1]};--cf:${p[2]}`};
+const bucket=p=>p<=250?"kisa":p<=500?"orta":"uzun";
+const hrs=p=>Math.max(1,Math.round(p/st.pph));
+const fmtD=d=>d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"});
+const pct=b=>{const e=shelf[b.id];return e&&e.s==="reading"?Math.min(100,Math.round((e.pg||0)/b.p*100)):0};
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* toast with optional undo */
+let tTimer=null,tUndo=null;
+function toast(msg,undo){$("#tmsg").textContent=msg;const tb=$("#tbtn");tUndo=undo||null;tb.hidden=!undo;$("#toast").hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>{$("#toast").hidden=true;tUndo=null},undo?7000:2600)}
+$("#tbtn").addEventListener("click",()=>{if(tUndo)tUndo();$("#toast").hidden=true;tUndo=null});
+
+/* real covers: Open Library ids, custom URLs, or a search; drawn covers stay underneath as the fallback */
+let coverOK=null;
+const curl=(b,s)=>{if(b.img&&/^https:\/\//i.test(b.img))return b.img;const id=b.cv||ccache[b.id];return id?`https://covers.openlibrary.org/b/id/${encodeURIComponent(id)}-${s}.jpg`:null};
+function paint(){if(!coverOK)return;$$("[data-cid]").forEach(el=>{if(el.querySelector(":scope>img.real"))return;const b=byId(el.dataset.cid)||xbooks[el.dataset.cid];const u=b&&curl(b,el.dataset.s||"L");if(!u)return;const im=new Image();im.className="real";im.alt="";im.decoding="async";im.referrerPolicy="no-referrer";im.onload=()=>{if(im.naturalWidth>2)im.classList.add("ok");else im.remove()};im.onerror=()=>im.remove();im.src=u;el.appendChild(im)})}
+{const pr=new Image();let done=false;const fin=ok=>{if(done)return;done=true;coverOK=ok;if(ok){paint();findMissing()}else{$("#covnote").textContent="Bu önizlemede dış görseller engellendiği için kapaklar çizimle gösteriliyor; sayfayı kendi tarayıcında açtığında gerçek kapaklar gelir."}};pr.onload=()=>fin(pr.naturalWidth>2);pr.onerror=()=>fin(false);pr.src="https://covers.openlibrary.org/b/id/10851319-S.jpg";setTimeout(()=>fin(false),9000)}
+async function olFind(t,a){try{const r=await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(t)}&author=${encodeURIComponent(a)}&limit=5&fields=cover_i`);const j=await r.json();const d=(j.docs||[]).find(x=>x.cover_i);return d?d.cover_i:null}catch(e){return null}}
+async function findMissing(){for(const b of books){if(b.cv||b.img||ccache[b.id]!==undefined)continue;const c=await olFind(b.t,b.a);ccache[b.id]=c||0;store.set("oo-cov",ccache);if(c)paint()}}
+
+/* drawn covers */
+function motif(g,seed=0){
+const W='<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+if(g==="Polisiye"){const v=seed%3;
+if(v===1)return W+'<circle cx="100" cy="98" r="66" stroke-width="4"/><circle class="f" cx="100" cy="78" r="28"/><path class="f" d="M86 96h28l12 66H74z"/></svg>';
+if(v===2){let s="";for(let i=0;i<6;i++){const r=14+i*13;s+=`<path d="M${100-r} 128a${r} ${Math.round(r*1.25)} 0 0 1 ${2*r} 0" stroke-width="${i===3?7:4}" stroke-linecap="round"/>`}return W+s+'<circle class="f" cx="100" cy="128" r="6"/></svg>'}
+return W+'<circle class="f" cx="92" cy="96" r="30" opacity=".2"/><circle cx="92" cy="96" r="46" stroke-width="9"/><line x1="126" y1="130" x2="166" y2="170" stroke-width="15" stroke-linecap="round"/></svg>'}
+if(g==="Gerilim"){if(seed%2)return W+'<path d="M14 100Q100 26 186 100Q100 174 14 100z" stroke-width="6"/><circle cx="100" cy="100" r="40" stroke-width="3"/><circle class="f" cx="100" cy="100" r="24"/></svg>';
+return W+'<circle cx="100" cy="100" r="58" stroke-width="6"/><path class="f" d="M100 42a58 58 0 0 1 0 116z"/><line x1="100" y1="10" x2="100" y2="190" stroke-width="2"/></svg>'}
+if(g==="Klasik")return W+'<rect x="18" y="18" width="164" height="200" stroke-width="3"/><rect x="28" y="28" width="144" height="200" stroke-width="1.5"/><path class="f" d="M100 64l26 26-26 26-26-26z"/><circle cx="100" cy="90" r="40" stroke-width="2"/></svg>';
+if(g==="Türk edebiyatı")return W+'<g transform="translate(100 98)"><rect x="-50" y="-50" width="100" height="100" stroke-width="5"/><rect x="-50" y="-50" width="100" height="100" stroke-width="5" transform="rotate(45)"/><circle class="f" r="16"/><circle r="72" stroke-width="1.5"/></g></svg>';
+if(g==="Distopya"){let s="";for(let r=0;r<4;r++)for(let c=0;c<5;c++){const on=r===2&&c===3;s+=`<rect ${on?'class="f"':'stroke-width="2.5" opacity=".7"'} x="${22+c*33}" y="${30+r*36}" width="24" height="24" rx="3"/>`}return W+s+"</svg>"}
+if(g==="Bilimkurgu")return W+'<circle class="f" cx="128" cy="78" r="58"/><ellipse cx="128" cy="78" rx="104" ry="20" stroke-width="5" transform="rotate(-16 128 78)"/><circle class="f" cx="34" cy="40" r="3"/><circle class="f" cx="56" cy="150" r="2.5"/><circle class="f" cx="22" cy="112" r="2"/></svg>';
+if(g==="Fantastik")return W+'<circle class="f" cx="52" cy="56" r="20"/><path class="f" d="M-5 200L62 92l36 56 40-84 70 136z" opacity=".9"/><path d="M138 64l-16 34 16-8 14 10z" stroke-width="3"/></svg>';
+let s="";for(let i=0;i<6;i++){const y=40+i*26;s+=`<path d="M-10 ${y}Q15 ${y-14} 40 ${y}T90 ${y}T140 ${y}T190 ${y}T240 ${y}" stroke-width="${i===2?6:2.5}"/>`}return W+s+"</svg>";
+}
+const cover=(b,cls="",extra="")=>`<div class="cov ${cls}" style="${vars(b)}" data-cid="${h(b.id)}" data-s="${cls==="sm"?"M":"L"}" aria-hidden="true">${motif(b.g,hs(b.id+"m"))}<div class="ct"><b>${h(b.t)}</b><span>${h(b.a)}</span></div>${extra}</div>`;
+const book3d=(b,w)=>`<div class="stage"><div class="b3d" style="${vars(b)}${w?`;--w:${w}px`:""}"><div class="bk"></div><div class="pg"></div>${cover(b,"lg")}<div class="gl"></div></div></div>`;
+function status(b){const e=shelf[b.id];if(!e)return"";if(e.s==="reading")return `Okuyorum %${pct(b)}`;return e.s==="done"?"Okudum":"Okuyacağım"}
+const tile=(b,extra="")=>{const s=status(b);return `<a class="tile" href="#k-${h(b.id)}">${cover(b,"",s?`<span class="cb">${s}</span>`:"")}<h3>${h(b.t)}</h3><p>${h(b.a)}</p>${extra}</a>`};
+const meter=v=>`<div class="meter" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=v?"on":""}"></i>`).join("")}</div>`;
+const starBtns=(r,id)=>`<div class="stars" role="group" aria-label="Puanın">${[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" data-id="${h(id)}" aria-label="${i} yıldız" aria-pressed="${i<=(r||0)}">★</button>`).join("")}</div>`;
+const rail=(title,sub,list,whyFn)=>list.length?`<section class="rowsec"><div class="rowhead"><div><h2>${title}</h2>${sub?`<p>${sub}</p>`:""}</div><div class="arr"><button type="button" data-sc="-1" aria-label="Geri kaydır">‹</button><button type="button" data-sc="1" aria-label="İleri kaydır">›</button></div></div><div class="rail">${list.map(b=>tile(b,whyFn?`<p class="why">${h(whyFn(b))}</p>`:"")).join("")}</div></section>`:"";
+function bindRails(root=document){root.querySelectorAll("[data-sc]").forEach(btn=>btn.addEventListener("click",()=>{const r=btn.closest(".rowsec").querySelector(".rail");r.scrollBy({left:(+btn.dataset.sc)*r.clientWidth*.85,behavior:reduce?"auto":"smooth"})}))}
+
+/* taste model: ratings push weights onto tags, genre, author and mood */
+function taste(){const w={};let n=0;for(const [id,e] of Object.entries(shelf)){if(e.s!=="done"||!e.r)continue;const b=byId(id);if(!b)continue;n++;const v=e.r-3;b.tags.forEach(t=>w["t:"+t]=(w["t:"+t]||0)+v);w["g:"+b.g]=(w["g:"+b.g]||0)+v*1.5;w["a:"+b.a]=(w["a:"+b.a]||0)+v*2;b.mood.forEach(m=>w["m:"+m]=(w["m:"+m]||0)+v*.8)}return n?w:null}
+function tScore(b,w){if(!w)return 0;let s=0;b.tags.forEach(t=>s+=w["t:"+t]||0);s+=w["g:"+b.g]||0;s+=w["a:"+b.a]||0;b.mood.forEach(m=>s+=w["m:"+m]||0);return s}
+function becauseOf(b){let best=null,bs=0;for(const [id,e] of Object.entries(shelf)){if(e.s!=="done"||(e.r||0)<4)continue;const x=byId(id);if(!x||x.id===b.id)continue;const sh=x.tags.filter(t=>b.tags.includes(t));const s=sh.length+(x.a===b.a?3:0)+(x.g===b.g?1:0);if(s>bs){bs=s;best=[x,sh]}}if(!best)return"Zevkine yakın";const [x,sh]=best;return x.a===b.a?`${x.t} sevdin; aynı yazar`:`${x.t} sevdin${sh.length?"; ortak: "+sh.slice(0,2).join(", "):""}`}
+function similar(b){return books.filter(x=>x.id!==b.id&&pub(x)).map(x=>{const sh=x.tags.filter(t=>b.tags.includes(t));const s=sh.length*2+(x.g===b.g?2:0)+(x.a===b.a?3:0)+(x.ser&&b.ser&&x.ser.k===b.ser.k?2:0)+x.mood.filter(m=>b.mood.includes(m)).length;const why=x.a===b.a?"Aynı yazar":sh.length?"Ortak: "+sh.slice(0,2).join(", "):"Benzer his";return [x,s,why]}).sort((a,c)=>c[1]-a[1]).slice(0,8)}
+const unread=b=>!shelf[b.id]||shelf[b.id].s==="want";
+
+/* ---------- Keşfet ---------- */
+const K={q:"",g:"Tümü",len:"any",sort:"oneri"};
+const H={i:0,list:[],timer:null};
+function featured(){const w=taste();const out=[];const add=(b,lab)=>{if(b&&!out.some(x=>x[0].id===b.id))out.push([b,lab])};
+books.filter(b=>shelf[b.id]?.s==="reading").forEach(b=>add(b,"Okumaya devam"));
+if(w)books.filter(b=>unread(b)&&pub(b)).map(b=>[b,tScore(b,w)]).filter(x=>x[1]>0).sort((a,c)=>c[1]-a[1]).slice(0,2).forEach(([b])=>add(b,"Senin için"));
+["dune","kirmizi","ejderha","marsli","kurk","sahildekafka"].map(byId).filter(b=>b&&unread(b)).forEach(b=>add(b,"Öne çıkan"));
+books.filter(pub).forEach(b=>add(b,"Öne çıkan"));return out.slice(0,5)}
+function heroHTML(){if(!H.list.length)return"";const [b,lab]=H.list[H.i];const e=shelf[b.id];const S=b.ser&&SERIES[b.ser.k];
+return `<div class="glow" style="${vars(b)}" data-cid="${h(b.id)}" data-s="M"></div><div class="wrap"><div class="hgrid"><div class="hcopy anim">
+<div class="chipline"><span class="tg hot">${lab}</span><span class="tg">${h(b.g)}</span>${b.y?`<span class="tg">${h(b.y)}</span>`:""}${S?`<span class="tg">${h(S.name)}${b.ser.n?` #${b.ser.n}`:""}</span>`:""}</div>
+<h1 class="htitle">${h(b.t)}</h1><p class="by">${h(b.a)}</p><p class="hook">${h(b.hook)}</p>
+<p class="mfacts"><span><b>~${b.p}</b> sayfa</span><span><b>≈ ${hrs(b.p)}</b> saat</span>${b.pace?`<span>Tempo <b>${PACE[b.pace]}</b></span><span>Zorluk <b>${DIFF[b.diff]}</b></span>`:""}</p>
+${e&&e.s==="reading"?`<div style="max-width:420px"><div class="bar"><i style="width:${pct(b)}%"></i></div><p class="mu" style="margin-top:6px;font-size:15px">%${pct(b)} bitti; günde ${st.ppd} sayfayla ${Math.ceil(Math.max(0,b.p-(e.pg||0))/st.ppd)} gün kaldı</p></div>`:""}
+<div class="acts"><a class="btn" href="#k-${h(b.id)}">Ön gösterimi aç</a>${e?`<a class="btn ghost" href="#rafim">Rafımda: ${status(b)}</a>`:`<button type="button" class="btn ghost" id="hwant">Okuyacaklarıma ekle</button>`}</div>
+<div class="picks" role="group" aria-label="Öne çıkanlar">${H.list.map(([x],i)=>`<button type="button" data-hi="${i}" aria-pressed="${i===H.i}" aria-label="${h(x.t)}">${cover(x,"sm")}</button>`).join("")}</div>
+</div><div class="hstage anim">${book3d(b)}</div></div></div>`}
+function drawHero(){const el=$("#hero");if(!el)return;el.innerHTML=heroHTML();paint();
+$$("[data-hi]").forEach(btn=>btn.addEventListener("click",()=>{H.i=+btn.dataset.hi;drawHero();startHero()}));
+const hw=$("#hwant");if(hw)hw.addEventListener("click",()=>{const b=H.list[H.i][0];shelf[b.id]={s:"want",r:0,pg:0};saveS();toast("Okuyacaklarına eklendi");drawHero()})}
+function startHero(){clearInterval(H.timer);if(reduce||H.list.length<2)return;H.timer=setInterval(()=>{const el=$("#hero");if(!el||el.matches(":hover")||el.contains(document.activeElement))return;H.i=(H.i+1)%H.list.length;drawHero()},8000)}
+function filtered(){const w=taste();let r=books.filter(b=>{if(!pub(b))return false;if(K.g!=="Tümü"&&b.g!==K.g)return false;if(K.len!=="any"&&bucket(b.p)!==K.len)return false;if(K.q){const q=low(K.q).trim();if(q&&!low([b.t,b.a,b.g,...b.tags].join(" ")).includes(q))return false}return true});
+const cmp={oneri:(a,b)=>tScore(b,w)-tScore(a,w)||a.t.localeCompare(b.t,"tr"),kisa:(a,b)=>a.p-b.p,yeni:(a,b)=>b.y-a.y,az:(a,b)=>a.t.localeCompare(b.t,"tr")}[K.sort];return r.sort(cmp)}
+function vKesfet(){
+H.list=featured();if(H.i>=H.list.length)H.i=0;
+const w=taste();const fy=w?books.filter(pub).filter(unread).map(b=>[b,tScore(b,w)]).filter(x=>x[1]>0).sort((a,c)=>c[1]-a[1]).slice(0,10).map(x=>x[0]):[];
+app.innerHTML=`<section class="hero band" id="hero"></section>
+<section class="band" style="padding-top:8px"><div class="wrap"><div class="tools"><label class="search"><span class="vh">Kitap ara</span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#c4b0b4" stroke-width="2"/><path d="M13 13l5 5" stroke="#c4b0b4" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Kitap, yazar ya da etiket ara" value="${h(K.q)}" autocomplete="off"></label>
+<div class="filters"><div class="chips" role="group" aria-label="Tür">${["Tümü",...GENRES.filter(g=>g!=="Diğer"||books.some(b=>pub(b)&&b.g==="Diğer"))].map(g=>`<button type="button" class="chip" data-g="${h(g)}" aria-pressed="${K.g===g}">${h(g)}</button>`).join("")}</div>
+<div class="sels"><label>Uzunluk <select id="len"><option value="any">Hepsi</option><option value="kisa">Kısa (250’ye kadar)</option><option value="orta">Orta (251–500)</option><option value="uzun">Uzun (500+)</option></select></label><label>Sırala <select id="sort"><option value="oneri">Sana göre</option><option value="kisa">Kısadan uzuna</option><option value="yeni">Yeniden eskiye</option><option value="az">A'dan Z'ye</option></select></label></div></div></div>
+<div id="rows">
+<div id="apirails"></div>
+${rail("Senin için","Puanladığın kitaplardan öğrenildi",fy,becauseOf)}
+${rail("Polisiye ve gerilim","Dedektifler, şifreler ve sırlar",books.filter(pub).filter(b=>b.g==="Polisiye"||b.g==="Gerilim"))}
+${rail("Bir hafta sonunda biter","250 sayfaya kadar",books.filter(pub).filter(b=>b.p<=250).sort((a,c)=>a.p-c.p),b=>`~${b.p} sayfa, ≈ ${hrs(b.p)} saat`)}
+${rail("Türk edebiyatından","",books.filter(pub).filter(b=>b.tr))}
+${rail("Başka dünyalara","Bilimkurgu, fantastik ve büyülü gerçekçilik",books.filter(pub).filter(b=>b.mood.includes("kacis")))}
+${rail("Kapattıktan sonra da düşündürenler","",books.filter(pub).filter(b=>b.mood.includes("dusun")))}
+</div>
+<section class="rowsec"><div class="rowhead"><div><h2 id="cnt"></h2><p><a href="#ne-okusam">Karar veremedin mi? Sihirbaza sor</a></p></div></div><div id="list"></div></section>
+</div></section>`;
+drawHero();startHero();bindRails();if(apiOK)addApiRails();
+$("#len").value=K.len;$("#sort").value=K.sort;
+const upd=()=>{const r=filtered();const active=K.q.trim()||K.g!=="Tümü"||K.len!=="any";$("#rows").hidden=!!active;$("#cnt").textContent=active?`${r.length} sonuç`:`Kütüphanenin tamamı (${r.length})`;$("#list").innerHTML=r.length?`<div class="grid">${r.map(b=>tile(b)).join("")}</div>`:`<div class="empty"><p>Bu filtrelere uyan kitap yok.</p><p style="margin-top:12px"><button type="button" class="btn ghost" id="clr">Filtreleri temizle</button></p></div>`;$$(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.g===K.g));const c=$("#clr");if(c)c.onclick=()=>{K.q="";K.g="Tümü";K.len="any";$("#q").value="";$("#len").value="any";upd()};paint()};
+upd();
+$("#q").addEventListener("input",e=>{K.q=e.target.value;upd()});
+$$(".chip").forEach(c=>c.addEventListener("click",()=>{K.g=c.dataset.g;upd()}));
+$("#len").addEventListener("change",e=>{K.len=e.target.value;upd()});
+$("#sort").addEventListener("change",e=>{K.sort=e.target.value;upd()});
+}
+
+/* ---------- Ön gösterim ---------- */
+function setStatus(id,s){const cur=shelf[id];if(cur&&cur.s===s){const old=clone(cur);delete shelf[id];saveS();toast("Raftan çıkarıldı",()=>{shelf[id]=old;saveS();render()});return}const b=byId(id);shelf[id]={s,r:cur?.r||0,pg:s==="reading"?(cur?.pg||0):(s==="done"?b.p:0)};if(s==="done")shelf[id].fin=new Date().toISOString().slice(0,10);saveS();toast(s==="want"?"Okuyacaklarına eklendi":s==="reading"?"Okumaya başladın, iyi okumalar":"Bitti! Puan vermeyi unutma")}
+function seriesBlock(b){if(!b.ser)return"";const S=SERIES[b.ser.k];if(!S)return"";let list="";if(S.list){list=`<ol class="serlist">${S.list.map((t,i)=>{const cb=books.find(x=>x.t===t);const cur=i+1===b.ser.n;const dn=cb&&shelf[cb.id]?.s==="done";return `<li class="${cur?"cur":""}">${cb&&!cur?`<a href="#k-${h(cb.id)}">${h(t)}</a>`:h(t)}${cur?"<em>bu kitap</em>":""}${dn?'<span class="ok">okudun</span>':""}</li>`}).join("")}</ol>`}
+return `<h3>${h(S.name)} serisi${b.ser.n?`, ${b.ser.n}. kitap`:""}</h3>${list}<p class="mu">${h(S.note||"")}</p>`}
+function planHTML(b){const e=shelf[b.id];const rem=e&&e.s==="reading"?Math.max(0,b.p-(e.pg||0)):b.p;const d=Math.max(1,Math.ceil(rem/st.ppd));const fin=new Date();fin.setDate(fin.getDate()+d);return `<div class="pn"><b>${d}</b><span>gün</span></div><div class="stamp">Bitiş tarihi<br><b>${fmtD(fin)}</b></div><p class="mu">Günde ${st.ppd} sayfayla${e&&e.s==="reading"?`, kalan ${rem} sayfa`:""}. Saatte ${st.pph} sayfa okursan toplam ≈ ${hrs(rem)} saat.</p>`}
+function vDetail(id){
+const b=byId(id);if(!b){app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Bu kitap rafta yok</h1><p class="lead"><a href="#kesfet">Kütüphaneye dön</a></p></div></section>`;return}
+const e=shelf[id],S=b.ser&&SERIES[b.ser.k];
+app.innerHTML=`<section class="dhero band"><div class="glow" style="${vars(b)}" data-cid="${h(b.id)}" data-s="M"></div><div class="wrap dgrid">${book3d(b,270)}<div class="anim"><a class="back" href="#kesfet">← Kütüphane</a>
+<div class="chipline" style="margin-bottom:14px">${b.community?`<span class="tg hot">${b.community.status==="approved"?"Okur önerisi":STATUS_TR[b.community.status]}</span>`:""}<span class="tg">${h(b.g)}</span>${b.y?`<span class="tg">${h(b.y)}</span>`:""}${b.tr?'<span class="tg">Yerli</span>':""}${S?`<span class="tg">${h(S.name)} serisi${b.ser.n?`, ${b.ser.n}. kitap`:""}</span>`:""}</div>
+<h1 class="htitle">${h(b.t)}</h1><p class="by" style="margin-top:10px">${h(b.a)}</p>
+<div class="facts"><div><b>~${h(b.p)}</b><span>sayfa</span></div><div><b>≈ ${hrs(b.p)} sa</b><span>okuma süresi</span></div><div id="hscore"></div>${b.pace?`<div>${meter(b.pace)}<span>Tempo: ${PACE[b.pace]}</span></div><div>${meter(b.diff)}<span>Zorluk: ${DIFF[b.diff]}</span></div>`:""}</div>
+<div class="seg" role="group" aria-label="Rafım">${[["want","Okuyacağım"],["reading","Okuyorum"],["done","Okudum"]].map(([k,l])=>`<button type="button" data-st="${k}" aria-pressed="${e?.s===k}">${l}</button>`).join("")}</div>
+${e?.s==="done"?starBtns(e.r,id):""}
+${e?.s==="reading"?`<div style="margin-top:14px;max-width:420px"><div class="bar"><i style="width:${pct(b)}%"></i></div><p class="mu" style="margin-top:6px">%${pct(b)} bitti, ${e.pg||0}. sayfadasın. Sayfanı Rafım'dan güncelleyebilirsin.</p></div>`:""}
+</div></div></section>
+<nav class="subnav" aria-label="Kitap bölümleri"><div class="wrap">${[["s-know","Okumadan önce bil"],["s-tav","Okur tavsiyeleri"],["s-ed","Editörün gözünden"],["s-au","Yazar hakkında"],["s-rev","Okur yorumları"],["s-sim","Benzer kitaplar"]].map(([k,l])=>`<button type="button" data-jump="${k}">${l}</button>`).join("")}</div></nav>
+<section class="band" style="padding-top:20px" id="s-know"><div class="wrap dmain"><article class="panel know"><h2>Okumadan önce bil</h2><p class="mu">Spoiler yok; sadece kapıyı aralıyoruz.</p>
+<h3>Ne hakkında</h3><p>${h(b.hook)}</p>
+${b.community?`<div class="tip"><h3>Okur önerisi</h3><p>Bu kitabı kütüphaneye <b>${h(b.community.by)}</b> ekledi. Neden önerdiğini ve başka okurların düşüncelerini aşağıdaki okur tavsiyelerinde bulabilirsin.</p></div>`:""}
+${b.first?`<h3>İlk 50 sayfada seni bekleyen</h3><p>${h(b.first)}</p>`:""}
+${b.chars&&b.chars.length?`<h3>Tanışacağın karakterler</h3><dl class="chars">${b.chars.map(([n,d])=>`<div><dt>${h(n)}</dt><dd>${h(d)}</dd></div>`).join("")}</dl>`:""}
+${b.place||b.era?`<div class="two"><div><h3>Nerede</h3><p>${h(b.place||"Belirtilmemiş")}</p></div><div><h3>Ne zaman</h3><p>${h(b.era||"Belirtilmemiş")}</p></div></div>`:""}
+${seriesBlock(b)}
+${b.tip?`<div class="tip"><h3>Kütüphaneci notu</h3><p>${h(b.tip)}</p></div>`:""}
+</article><aside class="side">
+<div class="panel"><h2>Okuma planı</h2><label for="ppd">Günde kaç sayfa okursun? <b id="ppdv">${st.ppd}</b></label><input type="range" id="ppd" min="5" max="150" step="5" value="${st.ppd}"><div class="planout" id="planout">${planHTML(b)}</div></div>
+${b.community?"":`<div class="panel"><h2>İçerik notları</h2>${b.warn&&b.warn.length?`<ul class="warn">${b.warn.map(x=>`<li>${h(x)}</li>`).join("")}</ul>`:"<p>Özel bir içerik uyarısı yok.</p>"}</div>`}
+${b.fans||b.hard?`<div class="panel"><h2>Kimler sever</h2><p>${h(b.fans)}</p><h2>Kimler zorlanabilir</h2><p>${h(b.hard)}</p></div>`:""}
+</aside></div></section>
+<section class="band alt" id="s-tav" hidden></section>${edHTML(b)}${authorHTML(b)}${revHTML(b,null)}<section class="band alt" id="s-sim"><div class="wrap">${rail("Bunu sevdiysen","Etiket, tür ve yazar benzerliğine göre",similar(b).map(x=>x[0]),x=>similar(b).find(y=>y[0].id===x.id)[2])}</div></section>`;
+paint();bindRails();
+$$("[data-st]").forEach(btn=>btn.addEventListener("click",()=>{setStatus(id,btn.dataset.st);vDetail(id)}));
+bindStars(()=>vDetail(id));
+$("#ppd").addEventListener("input",ev=>{st.ppd=+ev.target.value;saveSet();$("#ppdv").textContent=st.ppd;$("#planout").innerHTML=planHTML(b)});
+$$("[data-jump]").forEach(bt=>{const t=document.getElementById(bt.dataset.jump);if(!t){bt.remove();return}bt.addEventListener("click",()=>t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}))});
+const sn=$(".subnav");if(sn)sn.style.top=$(".top").offsetHeight+"px";
+RV.sort="new";RV.data=null;bindRev(b);if(apiOK!==null){refreshRev(b);refreshTav(b)}
+}
+const PROF=["Gerilim","Duygu","Mizah","Karanlık","Düşündürücülük"];
+function edHTML(b){const plus=b.plus||[],minus=b.minus||[],aw=b.aw||[],ad=b.ad||[];if(!b.ed&&!plus.length&&!minus.length&&!b.prof&&!aw.length&&!ad.length)return"";
+return `<section class="band" id="s-ed" style="padding-top:8px"><div class="wrap edgrid"><div class="panel edp"><h2>Editörün gözünden</h2><p class="mu">Okumadan Önce editörünün değerlendirmesi</p>${b.ed?`<p class="edq">${h(b.ed)}</p>`:""}
+${plus.length||minus.length?`<div class="pm">${plus.length?`<div><h3>Neden okumalı</h3><ul class="ok2">${plus.map(x=>`<li>${h(x)}</li>`).join("")}</ul></div>`:""}${minus.length?`<div><h3>Nelere hazırlıklı ol</h3><ul class="no2">${minus.map(x=>`<li>${h(x)}</li>`).join("")}</ul></div>`:""}</div>`:""}</div>
+<div class="side">${Array.isArray(b.prof)&&b.prof.length===5?`<div class="panel"><h2>His profili</h2><div class="prof">${PROF.map((l,i)=>{const v=Math.max(0,Math.min(5,+b.prof[i]||0));return `<div class="pr"><span>${l}</span><div class="pbar"><i style="width:${v*20}%"></i></div><b>${v}/5</b></div>`}).join("")}</div></div>`:""}
+${aw.length||ad.length?`<div class="panel"><h2>Ödüller ve uyarlamalar</h2><ul class="aw">${aw.map(x=>`<li><span class="ic" aria-hidden="true">★</span><span>${h(x)}</span></li>`).join("")}${ad.map(x=>`<li><span class="ic" aria-hidden="true">▶</span><span>${h(x)}</span></li>`).join("")}</ul></div>`:""}</div></div></section>`}
+function authorHTML(b){const bio=b.bio||AUTH[b.a]||"";const others=books.filter(x=>x.a===b.a&&x.id!==b.id&&pub(x));if(!bio&&!others.length)return"";const ini=String(b.a).split(/[\s.]+/).filter(Boolean).map(w=>w[0]).slice(0,2).join("").toLocaleUpperCase("tr");
+return `<section class="band alt" id="s-au"><div class="wrap augrid"><div class="avatar" style="${vars(b)}" aria-hidden="true">${h(ini)}</div><div><h2>${h(b.a)}</h2>${bio?`<p class="lead" style="color:var(--ink)">${h(bio)}</p>`:""}${others.length?`<h3 style="margin-top:22px">Katalogdaki diğer kitapları</h3><div class="aubooks">${others.map(x=>tile(x)).join("")}</div>`:""}</div></div></section>`}
+const fmtY=d=>{try{return new Date(d).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"})}catch(e){return""}};
+/* reviews: the API when the page is served by the Okumadan Önce server, otherwise this browser */
+const RV={sort:"new",data:null};const voted=store.get("oo-voted",{});
+async function getRevs(id,sort){if(apiOK){const j=await api(`/books/${encodeURIComponent(id)}/reviews?sort=${sort}&limit=50`);return {mode:"api",stats:j.stats,list:j.reviews.map(r=>({id:String(r.id),n:r.name,r:r.rating,t:r.text,sp:r.spoiler,d:r.createdAt,helpful:r.helpful,mine:!!r.mine||!!mytok[r.id]}))}}
+const L=(revs[id]||[]).slice().reverse();const count=L.length;const dist={1:0,2:0,3:0,4:0,5:0};L.forEach(x=>dist[x.r]++);return {mode:"local",stats:{count,avg:count?L.reduce((a,x)=>a+x.r,0)/count:null,dist},list:L.map(x=>({...x,mine:true}))}}
+function revItem(r,mode){return `<article class="rv"><div class="rvh"><div class="av2" aria-hidden="true">${h((r.n||"A").slice(0,1).toLocaleUpperCase("tr"))}</div><div><b>${h(r.n||"Anonim okur")}</b><span class="mu when">${h(fmtY(r.d))}</span></div><div class="rs" aria-label="${r.r} yıldız">${"★".repeat(r.r)}<span class="dim">${"★".repeat(5-r.r)}</span></div></div>${r.sp?`<p><button type="button" class="spb" data-spo>Spoiler içeriyor, göster</button></p><p class="rt" hidden>${h(r.t)}</p>`:`<p class="rt">${h(r.t)}</p>`}<div class="rvacts">${mode==="api"?`<button type="button" class="lnk" data-help="${h(r.id)}" ${voted[r.id]?"disabled":""}>${voted[r.id]?"Faydalı buldun":"Faydalı"}${r.helpful?` (${r.helpful})`:""}</button>`:""}${r.mine?`<button type="button" class="lnk" data-rdel="${h(r.id)}">Yorumu sil</button>`:""}</div></article>`}
+function revHTML(b,D){const L=D?D.list:[];const S=D?D.stats:{count:0,avg:null,dist:{}};const avg=S.avg||0;const ra=Math.round(avg);
+const note=!D?"Yorumlar yükleniyor…":D.mode==="api"?"Yorumlar sunucuda saklanır; siteyi ziyaret eden herkes görebilir.":"Sunucuya bağlı değil; yorumlar şimdilik bu tarayıcıda saklanır.";
+return `<section class="band" id="s-rev"><div class="wrap revgrid"><div><h2>Okur yorumları</h2><p class="src">${note}</p><div class="rsum">${S.count?`<b>${avg.toFixed(1).replace(".",",")}</b><div><span class="st">${"★".repeat(ra)}<span class="dim">${"★".repeat(5-ra)}</span></span><span class="mu">${S.count} yorum</span></div>`:D?`<p class="mu">Henüz yorum yok. Bu kitabı okuduysan ilk yorumu sen yaz.</p>`:""}</div>
+${S.count?`<div class="dist">${[5,4,3,2,1].map(k=>{const n=S.dist[k]||0;return `<div class="dr"><span>${k} ★</span><div class="pbar"><i style="width:${Math.round(n/S.count*100)}%"></i></div><b>${n}</b></div>`}).join("")}</div>`:""}
+${D&&D.mode==="api"&&!me?loginBox("#k-"+b.id,"Yorum yazmak için giriş yap."):`<form class="panel rform" id="rform"><h3>Yorum yaz</h3>${D&&D.mode==="api"?`<p class="mu">${h(me.displayName)} olarak yazıyorsun.</p>`:`<label>Adın<input type="text" id="r-n" maxlength="40" placeholder="İsteğe bağlı"></label>`}<div><span class="lbl">Puanın</span><div class="stars" id="r-stars" role="group" aria-label="Puanın">${[1,2,3,4,5].map(i=>`<button type="button" data-rv="${i}" aria-label="${i} yıldız" aria-pressed="false">★</button>`).join("")}</div></div><label>Yorumun<textarea id="r-t" maxlength="1200" placeholder="Bu kitap sana ne hissettirdi?"></textarea></label><label class="ck"><input type="checkbox" id="r-sp"> Spoiler içeriyor (yorum gizli gösterilir)</label><p class="mu" id="r-err" role="alert"></p><button class="btn" type="submit" id="r-go">Yorumu ekle</button></form>`}</div>
+<div>${D&&D.mode==="api"&&L.length>1?`<div class="rhead"><label class="sels">Sırala <select id="r-sort"><option value="new"${RV.sort==="new"?" selected":""}>En yeni</option><option value="helpful"${RV.sort==="helpful"?" selected":""}>En faydalı</option></select></label></div>`:""}<div class="rlist">${L.length?L.map(r=>revItem(r,D.mode)).join(""):D?`<div class="empty"><p>${D.mode==="api"?"İlk yorumu yazan sen ol; yorumun bu kitabın okur puanına eklenir.":"Okuduğun kitaplar hakkında düşüncelerini yaz; okur puanı otomatik hesaplanır."}</p></div>`:""}</div></div></div></section>`}
+function scoreHTML(D){return D&&D.stats.count?`<b>★ ${D.stats.avg.toFixed(1).replace(".",",")}</b><span>okur puanı (${D.stats.count})</span>`:""}
+async function refreshRev(b){try{RV.data=await getRevs(b.id,RV.sort)}catch(e){RV.data={mode:"api",stats:{count:0,avg:null,dist:{}},list:[]};toast("Yorumlar yüklenemedi: "+e.message)}
+if(location.hash!=="#k-"+b.id)return;const s=$("#s-rev");if(!s)return;s.outerHTML=revHTML(b,RV.data);const hs=$("#hscore");if(hs)hs.innerHTML=scoreHTML(RV.data);bindRev(b)}
+function bindRev(b){let rv=0;const ps=()=>$$("#r-stars [data-rv]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.rv<=rv));
+$$("#r-stars [data-rv]").forEach(x=>x.addEventListener("click",()=>{rv=+x.dataset.rv;ps()}));
+const f=$("#rform");if(f)f.addEventListener("submit",async e=>{e.preventDefault();const t=$("#r-t").value.trim(),n=$("#r-n")?$("#r-n").value.trim().slice(0,40):"",sp=$("#r-sp").checked;if(!rv){$("#r-err").textContent="Önce bir puan seç.";return}if(t.length<3){$("#r-err").textContent="Birkaç kelime yazmalısın.";return}
+if(apiOK){const go=$("#r-go");go.disabled=true;try{await api(`/books/${encodeURIComponent(b.id)}/reviews`,{method:"POST",body:JSON.stringify({rating:rv,text:t,spoiler:sp})});toast("Yorumun yayınlandı")}catch(err){if(err.status===401){me=null;updateNav();refreshRev(b);return}$("#r-err").textContent=errText(err);go.disabled=false;return}}
+else{(revs[b.id]=revs[b.id]||[]).push({id:Date.now().toString(36),n,r:rv,t:t.slice(0,1200),sp,d:new Date().toISOString().slice(0,10)});saveR();toast("Yorumun eklendi")}
+refreshRev(b)});
+const so=$("#r-sort");if(so)so.addEventListener("change",()=>{RV.sort=so.value;refreshRev(b)});
+$$("[data-spo]").forEach(x=>x.addEventListener("click",()=>{const r=x.closest(".rv");r.querySelector(".rt").hidden=false;x.parentElement.remove()}));
+$$("[data-help]").forEach(x=>x.addEventListener("click",async()=>{const id=x.dataset.help;x.disabled=true;try{const j=await api(`/reviews/${encodeURIComponent(id)}/helpful`,{method:"POST"});voted[id]=1;store.set("oo-voted",voted);x.textContent=`Faydalı buldun (${j.helpful})`}catch(e){x.disabled=false;toast(e.message)}}));
+$$("[data-rdel]").forEach(x=>x.addEventListener("click",async()=>{const id=x.dataset.rdel;
+if(RV.data&&RV.data.mode==="api"){try{await api(`/reviews/${encodeURIComponent(id)}`,{method:"DELETE",headers:{"X-Delete-Token":mytok[id]||""}});delete mytok[id];saveTok();toast("Yorumun silindi")}catch(e){toast(e.message);return}refreshRev(b);return}
+const L=revs[b.id]||[];const i=L.findIndex(r=>r.id===id);if(i<0)return;const old=L.splice(i,1)[0];saveR();toast("Yorum silindi",()=>{L.splice(i,0,old);revs[b.id]=L;saveR();refreshRev(b)});refreshRev(b)}))}
+/* ---------- membership, books added by readers, recommendations ---------- */
+let me=null,apiCfg={};const xbooks={};
+const STATUS_TR={pending:"Onay bekliyor",approved:"Yayında",rejected:"Reddedildi"};
+const pub=b=>!(b.community&&b.community.status!=="approved");
+const normT=s=>low(s).replace(/[çğıöşüâîûøæœßłđ]/g,c=>({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u",â:"a",î:"i",û:"u",ø:"o",æ:"ae",œ:"oe",ß:"ss",ł:"l",đ:"d"}[c])).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+function toLocalBook(x){return {id:x.id,t:x.title,a:x.author,y:x.year||"",g:x.genre,p:x.pages,pace:0,diff:0,mood:[],tags:[],hook:x.summary,first:"",chars:[],place:"",era:"",ser:null,warn:[],fans:"",hard:"",tip:"",tr:false,cv:x.coverId||null,img:"",community:{by:x.addedBy.displayName,user:x.addedBy.username,count:x.recommendCount,at:x.createdAt,status:x.status,mine:!!x.mine}}}
+function mergeCommunity(list){for(const x of list){const nb=toLocalBook(x);const i=books.findIndex(b=>b.id===nb.id);if(i<0)books.push(nb);else if(books[i].community)books[i]=nb}}
+async function loadMe(){try{me=(await api("/auth/me")).user}catch(e){me=null}}
+async function loadCommunity(){try{mergeCommunity((await api("/books")).books)}catch(e){}if(me){try{mergeCommunity((await api("/auth/me/activity")).books.filter(b=>b.status!=="approved"))}catch(e){}}}
+
+/* Rafım: the account's shelf when signed in, this browser's shelf otherwise */
+let synced={},syncT=null,setT=null;
+const toItem=(bookId,e)=>({bookId,status:e.s,rating:e.r||0,page:Math.round(e.pg||0),finishedAt:e.fin||null});
+function fromItems(items){const o={};items.forEach(x=>{o[x.bookId]={s:x.status,r:x.rating,pg:x.page,...(x.finishedAt?{fin:x.finishedAt}:{})}});return o}
+function useServer(j){shelf=fromItems(j.items);synced=clone(shelf);if(j.settings){st.ppd=j.settings.pagesPerDay;st.pph=j.settings.pagesPerHour}}
+async function attachShelf(){if(!me)return;try{const local=store.get("oo-shelf",null);const items=local?Object.entries(local).filter(([,e])=>e&&["want","reading","done"].includes(e.s)).map(([id,e])=>toItem(id,e)):[];
+if(items.length){const j=await api("/shelf/import",{method:"POST",body:JSON.stringify({items})});store.set("oo-shelf",{});useServer(j);if(j.imported)toast(`Bu cihazdaki rafından ${j.imported} kitap hesabına taşındı`)}
+else useServer(await api("/shelf"));seeded=false}catch(e){}}
+function detachShelf(){clearTimeout(syncT);shelf=store.get("oo-shelf",null)||{};synced={};seeded=false;st=Object.assign({ppd:30,pph:40},store.get("oo-set",{}))}
+function queueSync(){clearTimeout(syncT);syncT=setTimeout(flushSync,300)}
+async function flushSync(){if(!me)return;const ids=new Set([...Object.keys(shelf),...Object.keys(synced)]);
+for(const id of ids){const a=shelf[id],b=synced[id];if(JSON.stringify(a)===JSON.stringify(b))continue;const url=`/shelf/${encodeURIComponent(id)}`;
+try{if(a)await api(url,{method:"PUT",body:JSON.stringify(toItem(id,a))});else await api(url,{method:"DELETE"})}
+catch(e){if(e.status===401){me=null;updateNav();toast("Oturumun kapanmış; rafını kaydetmek için yeniden giriş yap");return}if(!(e.status===404&&!a)){toast("Rafın kaydedilemedi: "+e.message);return}}
+if(a)synced[id]=clone(a);else delete synced[id]}}
+function queueSettings(){clearTimeout(setT);setT=setTimeout(()=>api("/settings",{method:"PUT",body:JSON.stringify({pagesPerDay:Math.min(500,Math.max(1,Math.round(st.ppd))),pagesPerHour:Math.min(200,Math.max(5,Math.round(st.pph)))})}).catch(()=>{}),500)}
+const rafLead=()=>me?`Rafın hesabına kayıtlı; hangi cihazdan girersen gir aynı rafı görürsün.`:seeded?"Rafın örnek kayıtlarla açıldı; bir değişiklik yaptığında kendi rafın olarak saklanır.":apiOK?`Rafın şimdilik bu tarayıcıda. <a href="#profil" data-after="#rafim">Üye olursan</a> hesabına taşınır ve her cihazda seninle olur.`:"Bitirdiğin, şu an okuduğun ve okuyacağın her şey burada.";
+
+/* install as an app (PWA) */
+let installEvt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;drawInstall()});
+window.addEventListener("appinstalled",()=>{installEvt=null;drawInstall();toast("Okumadan Önce cihazına yüklendi")});
+function drawInstall(){const el=$("#installrow");if(!el)return;const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if(standalone||!apiOK){el.innerHTML="";return}
+el.innerHTML=installEvt?`<button type="button" class="btn small" id="instbtn">Uygulama olarak yükle</button><span>Ana ekranına bir simge eklenir, tam ekran açılır.</span>`:ios?`<span>iPhone'a uygulama olarak eklemek için Safari'de Paylaş düğmesine dokunup “Ana Ekrana Ekle”yi seç.</span>`:"";
+const b=$("#instbtn");if(b)b.addEventListener("click",async()=>{installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;drawInstall()})}
+function updateNav(){const m=$("#navme");if(!m)return;m.textContent=me?me.displayName:"Giriş / Üye ol";m.title=me?"Profilim":"Giriş yap ya da üye ol"}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-after]");if(a){try{sessionStorage.setItem("oo-after",a.dataset.after)}catch(err){}}});
+function goAfter(){let t="#profil";try{t=sessionStorage.getItem("oo-after")||"#profil";sessionStorage.removeItem("oo-after")}catch(e){}if(location.hash===t)render();else location.hash=t}
+const errText=e=>e.details?e.details.map(d=>d.message).join(" "):e.message;
+const offlineNote=`<div class="panel offnote" role="note"><b>Bu önizleme sunucuya bağlı değil.</b> Üyelik, kitap önerme ve moderasyon site yayına alındığında (Render) ya da bilgisayarında <b>npm start</b> ile <b>http://localhost:3000</b> adresinden açtığında çalışır.</div>`;
+const needServer=t=>`<section class="tband band"><div class="wrap"><h1>${t}</h1><p class="lead">Bu bölüm sitenin sunucusuyla çalışır.</p></div></section><section class="band" style="padding-top:8px"><div class="wrap">${offlineNote}</div></section>`;
+const loginBox=(after,text)=>`<div class="panel"><p>${text}</p><p style="margin-top:12px"><a class="btn" href="#profil" data-after="${h(after)}">Giriş yap ya da üye ol</a></p></div>`;
+
+/* recommendations on a book page */
+function tavHTML(b,D){const mine=D.recommendations.find(x=>x.mine);
+return `<section class="band alt" id="s-tav"><div class="wrap tavgrid"><div><h2>Okur tavsiyeleri</h2><p class="lead" style="color:var(--ink)">${D.count?`${D.count} okur bu kitabı tavsiye ediyor.`:"Henüz kimse tavsiye etmedi. Okuduysan ilk tavsiyeyi sen bırak."}</p><div style="margin-top:18px">
+${me?`<form class="panel rform" id="tform"><h3>${mine?"Tavsiyeni güncelle":"Bu kitabı tavsiye et"}</h3><label>Neden okunmalı?<textarea id="t-note" maxlength="500" placeholder="Bu kitabı kime, neden önerirsin? Spoiler verme.">${h(mine?mine.note:"")}</textarea></label><p class="mu" id="t-err" role="alert"></p><div class="wzfoot"><button class="btn" type="submit">${mine?"Güncelle":"Tavsiye et"}</button>${mine?'<button type="button" class="btn ghost" id="t-del">Tavsiyemi kaldır</button>':""}</div></form>`:loginBox("#k-"+b.id,"Bu kitabı tavsiye etmek için giriş yap.")}</div></div>
+<div class="tavlist">${D.recommendations.length?D.recommendations.map(x=>`<article class="tv"><p class="tvq">${h(x.note)}</p><p class="tvby"><span class="av2" aria-hidden="true">${h(x.user.displayName.slice(0,1).toLocaleUpperCase("tr"))}</span><span><b>${h(x.user.displayName)}</b><span class="mu when">@${h(x.user.username)}, ${h(fmtY(x.createdAt))}</span></span></p></article>`).join(""):`<div class="empty"><p>Tavsiye notları burada görünecek.</p></div>`}</div></div></section>`}
+async function refreshTav(b){const s=$("#s-tav");if(!s)return;if(!apiOK){s.remove();const j=$('[data-jump="s-tav"]');if(j)j.remove();return}
+let D;try{D=await api(`/books/${encodeURIComponent(b.id)}/recommendations`)}catch(e){return}
+if(location.hash!=="#k-"+b.id)return;const cur=$("#s-tav");if(!cur)return;cur.outerHTML=tavHTML(b,D);bindTav(b)}
+function bindTav(b){const url=`/books/${encodeURIComponent(b.id)}/recommendations`;const f=$("#tform");
+if(f)f.addEventListener("submit",async e=>{e.preventDefault();const note=$("#t-note").value.trim();if(note.length<10){$("#t-err").textContent="En az 10 karakter yaz.";return}try{await api(url,{method:"PUT",body:JSON.stringify({note})});toast("Tavsiyen kaydedildi")}catch(err){if(err.status===401){me=null;updateNav()}$("#t-err").textContent=errText(err);return}refreshTav(b)});
+const d=$("#t-del");if(d)d.addEventListener("click",async()=>{try{await api(url,{method:"DELETE"});toast("Tavsiyen kaldırıldı")}catch(err){toast(err.message)}refreshTav(b)})}
+
+/* Keşfet: call to add a book, plus rails built from readers' activity */
+async function addApiRails(){const box=$("#apirails");if(!apiOK||!box||box.dataset.done)return;box.dataset.done="1";
+let R={},T={top:[]};try{[R,T]=await Promise.all([api("/ratings").then(j=>j.ratings),api("/recommendations")])}catch(e){}
+if(!$("#apirails"))return;
+const comm=books.filter(b=>b.community&&b.community.status==="approved").sort((a,c)=>String(c.community.at).localeCompare(String(a.community.at))).slice(0,12);
+const recN=Object.fromEntries((T.top||[]).map(x=>[x.bookId,x.count]));const topRec=(T.top||[]).map(x=>byId(x.bookId)).filter(Boolean);
+const fav=books.filter(b=>R[b.id]&&pub(b)).sort((a,c)=>R[c.id].avg-R[a.id].avg||R[c.id].count-R[a.id].count).slice(0,12);
+box.innerHTML=`<div class="cta"><div><h2>Okuduğun kitap burada yok mu?</h2><p>Kütüphaneye ekle, neden sevdiğini yaz; başka okurların o kitabı keşfetmesine vesile ol.</p></div><a class="btn" href="#oner">Kitap öner</a></div>`
++rail("Okurların eklediği yeni kitaplar","Üyelerin kütüphaneye kazandırdıkları",comm,b=>`${b.community.by} ekledi`)
++rail("En çok tavsiye edilenler","Okurların tavsiye notlarına göre",topRec,b=>`${recN[b.id]} okur tavsiye ediyor`)
++rail("Okurların en sevdikleri","Okur puanına göre",fav,b=>`★ ${R[b.id].avg.toFixed(1).replace(".",",")} (${R[b.id].count} yorum)`);
+bindRails(box);paint()}
+
+/* Profilim: sign in / sign up, or the reader's own activity */
+function vProfil(){
+if(apiOK===null){app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Profilim</h1><p class="lead">Yükleniyor…</p></div></section>`;return}
+if(!me){const off=!apiOK,dis=off?" disabled":"";app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Okur ol</h1><p class="lead">Üye olunca rafın hesabına kaydedilir ve her cihazda aynı rafı görürsün. Kütüphaneye kitap ekleyebilir, tavsiye bırakabilir ve yorum yazabilirsin.</p></div></section>
+<section class="band" style="padding-top:8px"><div class="wrap">${off?offlineNote:""}<div class="authgrid"${off?' style="margin-top:20px"':""}>
+<form class="panel rform" id="sform"><h2>Üye ol</h2><fieldset${dis}><label>Kullanıcı adı<input type="text" id="s-u" autocomplete="username" required placeholder="küçük harf, rakam, nokta, alt çizgi"></label><label>Görünen ad<input type="text" id="s-d" maxlength="40" placeholder="Tavsiye ve yorumlarında görünecek ad"></label><label>Şifre<input type="password" id="s-p" autocomplete="new-password" required placeholder="En az 8 karakter"></label><p class="mu" id="s-err" role="alert"></p><button class="btn" type="submit">Üye ol</button></fieldset></form>
+<form class="panel rform" id="lform"><h2>Zaten üye misin?</h2><fieldset${dis}><label>Kullanıcı adı<input type="text" id="l-u" autocomplete="username" required></label><label>Şifre<input type="password" id="l-p" autocomplete="current-password" required></label><p class="mu" id="l-err" role="alert"></p><button class="btn ghost" type="submit">Giriş yap</button></fieldset></form>
+</div></div></section>`;
+if(off)return;
+$("#lform").addEventListener("submit",async e=>{e.preventDefault();try{me=(await api("/auth/login",{method:"POST",body:JSON.stringify({username:$("#l-u").value,password:$("#l-p").value})})).user;afterAuth(`Hoş geldin, ${me.displayName}`)}catch(x){$("#l-err").textContent=errText(x)}});
+$("#sform").addEventListener("submit",async e=>{e.preventDefault();try{me=(await api("/auth/register",{method:"POST",body:JSON.stringify({username:$("#s-u").value,displayName:$("#s-d").value,password:$("#s-p").value})})).user;afterAuth(`Aramıza hoş geldin, ${me.displayName}`)}catch(x){$("#s-err").textContent=errText(x)}});
+return}
+app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Merhaba, ${h(me.displayName)}</h1><p class="lead">@${h(me.username)}; ${h(fmtY(me.createdAt))} tarihinden beri okur.</p><div class="acts"><a class="btn" href="#oner">Kitap öner</a><button type="button" class="btn ghost" id="logout">Çıkış yap</button></div><div class="figs" id="pfigs"></div></div></section><section class="band" style="padding-top:12px"><div class="wrap" id="pbody"><p class="mu">Yükleniyor…</p></div></section>`;
+$("#logout").addEventListener("click",async()=>{try{await api("/auth/logout",{method:"POST"})}catch(e){}me=null;detachShelf();books=books.filter(pub);updateNav();toast("Çıkış yaptın");render()});
+loadActivity()}
+async function afterAuth(msg){updateNav();toast(msg);await attachShelf();await loadCommunity();goAfter()}
+async function loadActivity(){let A;try{A=await api("/auth/me/activity")}catch(e){const p=$("#pbody");if(p)p.innerHTML=`<p class="mu">${h(e.message)}</p>`;return}
+if(location.hash!=="#profil"||!$("#pbody"))return;mergeCommunity(A.books.filter(b=>b.status!=="approved"));
+$("#pfigs").innerHTML=`<div><b>${A.shelfCount??Object.keys(shelf).length}</b><span>rafındaki kitap</span></div><div><b>${A.books.length}</b><span>eklediğin kitap</span></div><div><b>${A.recommendations.length}</b><span>tavsiye</span></div><div><b>${A.reviews.length}</b><span>yorum</span></div>`;
+const row=(id,inner)=>{const b=byId(id);return `<div class="mini">${b?cover(b,"sm"):"<span></span>"}<div><a href="#k-${h(id)}">${h(b?b.t:id)}</a>${inner}</div></div>`};
+$("#pbody").innerHTML=`<section><div class="rowhead"><div><h2>Eklediğin kitaplar</h2><p>Onaylananlar herkesin kütüphanesinde görünür</p></div></div>${A.books.length?`<div class="grid">${A.books.map(x=>tile(byId(x.id)||toLocalBook(x),`<p class="why"><span class="stchip ${h(x.status)}">${STATUS_TR[x.status]||h(x.status)}</span> ${x.recommendCount} tavsiye</p>`)).join("")}</div>`:`<div class="empty"><p>Henüz kitap eklemedin. Okuduğun ve burada olmayan bir kitap varsa <a href="#oner">kütüphaneye ekle</a>.</p></div>`}</section>
+<section class="rowsec"><div class="rowhead"><div><h2>Tavsiyelerin</h2></div></div>${A.recommendations.length?A.recommendations.map(r=>row(r.bookId,`<p class="mu" style="font-size:15px">${h(r.note)}</p>`)).join(""):'<p class="mu">Henüz tavsiye bırakmadın. Okuduğun bir kitabın sayfasındaki “Okur tavsiyeleri” bölümünü kullanabilirsin.</p>'}</section>
+<section class="rowsec"><div class="rowhead"><div><h2>Yorumların</h2></div></div>${A.reviews.length?A.reviews.map(r=>row(r.bookId,` <span class="rs">${"★".repeat(r.rating)}</span>${r.status==="hidden"?' <span class="tagh">gizlendi</span>':""}<p class="mu" style="font-size:15px">${h(r.text.length>160?r.text.slice(0,160)+"…":r.text)}</p>`)).join(""):'<p class="mu">Henüz yorum yazmadın.</p>'}</section>`;paint()}
+
+/* Kitap öner: search Open Library, check for duplicates, send to the server */
+function vOner(){
+if(apiOK===null){app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Kitap öner</h1><p class="lead">Yükleniyor…</p></div></section>`;return}
+if(!apiOK){app.innerHTML=needServer("Kitap öner");return}
+const head=`<section class="tband band"><div class="wrap"><h1>Kitap öner</h1><p class="lead">Okuduğun ve sevdiğin bir kitap kütüphanede yoksa ekle. Neden sevdiğini yaz; belki birinin bir sonraki favori kitabı olur.</p></div></section>`;
+if(!me){app.innerHTML=head+`<section class="band" style="padding-top:8px"><div class="wrap">${loginBox("#oner","Kitap eklemek için giriş yapman gerekiyor.")}</div></section>`;return}
+app.innerHTML=head+`<section class="band" style="padding-top:8px"><div class="wrap onergrid">
+<div class="panel"><h2>1. Kitabı bul</h2><p class="mu" style="margin:4px 0 12px">Open Library'de ara; seçtiğin sonuç bilgileri ve kapağı doldurur. Bulamazsan formu kendin doldurabilirsin.</p><form id="olf" class="row" style="margin-top:0"><label class="vh" for="olq">Kitap ya da yazar</label><input type="search" id="olq" placeholder="Kitap adı ya da yazar" style="flex:1;min-width:180px"><button class="btn small" type="submit">Ara</button></form><div id="olr" class="olres"></div></div>
+<form class="panel ed" id="bform"><h2>2. Bilgileri kontrol et</h2>
+<div class="cvrow"><div id="bprev"></div><div style="display:grid;gap:10px"><label>Kitap adı *<input type="text" id="b-t" maxlength="120" required></label><label>Yazar *<input type="text" id="b-a" maxlength="80" required></label></div></div>
+<div id="bdup"></div>
+<div class="r3"><label>Yıl<input type="number" id="b-y"></label><label>Sayfa *<input type="number" id="b-p" min="1" max="5000" required></label><label>Tür *<select id="b-g">${GENRES.map(g=>`<option>${g}</option>`).join("")}</select></label></div>
+<input type="hidden" id="b-cv">
+<label>Spoilersız kısa tanıtım *<textarea id="b-s" maxlength="800" placeholder="Konusu ne, nasıl bir okuma bekliyor? Sonunu ya da sürprizleri verme." required></textarea></label>
+<label>Neden tavsiye ediyorsun? *<textarea id="b-n" maxlength="500" placeholder="Bu kitap sana ne kattı, kime önerirsin?" required></textarea></label>
+<label class="ck"><input type="checkbox" id="b-ok"> Tanıtımda spoiler olmadığını onaylıyorum</label>
+<p class="mu" id="b-err" role="alert"></p><button class="btn" type="submit" id="b-go">Kütüphaneye ekle</button>
+${apiCfg.bookApproval==="auto"?"":'<p class="mu" style="font-size:14px">Eklediğin kitap yönetici onayından sonra herkesin kütüphanesinde görünür; durumunu profilinden takip edebilirsin.</p>'}</form></div></section>`;
+bindOner()}
+function bindOner(){
+const prev=()=>{const t=$("#b-t").value.trim(),a=$("#b-a").value.trim(),cv=+$("#b-cv").value||null;xbooks.onizleme={...blank,id:"onizleme",t:t||"Kitap adı",a,g:$("#b-g").value,cv};$("#bprev").innerHTML=cover(xbooks.onizleme,"sm");paint();
+const k=normT(t)+"|"+normT(a);const d=t&&a?books.find(b=>normT(b.t)+"|"+normT(b.a)===k):null;
+$("#bdup").innerHTML=d?`<div class="tip" style="margin-top:0"><h3>Bu kitap zaten kütüphanede</h3><p><a href="#k-${h(d.id)}">${h(d.t)}</a> sayfasına gidip tavsiyeni orada bırakabilirsin.</p></div>`:""};
+["#b-t","#b-a","#b-g"].forEach(s=>$(s).addEventListener("input",prev));prev();
+$("#olf").addEventListener("submit",async e=>{e.preventDefault();const q=$("#olq").value.trim();if(!q)return;const box=$("#olr");box.innerHTML='<p class="mu">Aranıyor…</p>';
+let docs=[];try{docs=(await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=key,title,author_name,first_publish_year,number_of_pages_median,cover_i`).then(r=>r.json())).docs||[]}catch(err){box.innerHTML='<p class="mu">Open Library\'ye ulaşılamadı; bilgileri kendin doldurabilirsin.</p>';return}
+box.innerHTML=docs.length?docs.map((d,i)=>`<button type="button" class="olitem" data-i="${i}" aria-pressed="false"><span class="olc">${d.cover_i?`<img src="https://covers.openlibrary.org/b/id/${encodeURIComponent(d.cover_i)}-S.jpg" alt="" loading="lazy">`:""}</span><span><b>${h(d.title||"")}</b><span class="mu">${h((d.author_name||[]).slice(0,2).join(", "))}${d.first_publish_year?`, ${h(d.first_publish_year)}`:""}${d.number_of_pages_median?`, ~${h(d.number_of_pages_median)} sayfa`:""}</span></span></button>`).join(""):'<p class="mu">Sonuç bulunamadı; bilgileri kendin doldurabilirsin.</p>';
+$$("#olr .olitem").forEach(btn=>btn.addEventListener("click",()=>{const d=docs[+btn.dataset.i];$("#b-t").value=d.title||"";$("#b-a").value=(d.author_name||[])[0]||"";$("#b-y").value=d.first_publish_year||"";$("#b-p").value=d.number_of_pages_median||"";$("#b-cv").value=d.cover_i||"";$$("#olr .olitem").forEach(x=>x.setAttribute("aria-pressed",String(x===btn)));prev();$("#b-s").focus()}))});
+$("#bform").addEventListener("submit",async e=>{e.preventDefault();const v=s=>$(s).value.trim();
+if(!$("#b-ok").checked){$("#b-err").textContent="Tanıtımda spoiler olmadığını onaylaman gerekiyor.";return}
+const body={title:v("#b-t"),author:v("#b-a"),year:v("#b-y")?Math.round(+v("#b-y")):null,pages:Math.round(+v("#b-p"))||0,genre:v("#b-g"),summary:v("#b-s"),coverId:+v("#b-cv")||null,note:v("#b-n")};
+const go=$("#b-go");go.disabled=true;
+try{const j=await api("/books",{method:"POST",body:JSON.stringify(body)});mergeCommunity([j.book]);const b=byId(j.book.id);
+app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Teşekkürler!</h1><p class="lead">${j.book.status==="approved"?"Kitabın kütüphaneye eklendi; artık herkes görebilir.":"Kitabın alındı. Yönetici onayından sonra herkesin kütüphanesinde görünecek; durumunu profilinden takip edebilirsin."}</p><div class="acts"><a class="btn" href="#k-${h(j.book.id)}">Kitabın sayfasına git</a><button type="button" class="btn ghost" id="again">Bir kitap daha öner</button></div></div></section><section class="band"><div class="wrap"><div style="max-width:200px">${tile(b)}</div></div></section>`;paint();
+$("#again").addEventListener("click",vOner)}
+catch(err){go.disabled=false;if(err.status===401){me=null;updateNav()}const ex=err.details&&err.details.find(d=>d.existingId);$("#b-err").innerHTML=h(errText(err))+(ex&&byId(ex.existingId)?` <a href="#k-${h(ex.existingId)}">Kitabın sayfası</a>`:"")}})}
+/* Yönetim: comment moderation with the server's ADMIN_TOKEN */
+const modPanel=()=>`<div class="panel" id="modp"><h2>Moderasyon</h2><p class="mu" style="margin:4px 0 12px">Okurların eklediği kitapları onayla, yorumları gizle ya da sil.</p><div class="seg" role="group" aria-label="Moderasyon"><button type="button" data-mt="books" aria-pressed="${MT==="books"}">Bekleyen kitaplar</button><button type="button" data-mt="reviews" aria-pressed="${MT==="reviews"}">Yorumlar</button></div><div id="modl"></div></div>`;
+let MT="books";
+let modTok="",modOK=false,modTried=false,advOpen=false;try{modTok=sessionStorage.getItem("oo-admin")||""}catch(e){}
+const setModTok=t=>{modTok=t;try{t?sessionStorage.setItem("oo-admin",t):sessionStorage.removeItem("oo-admin")}catch(e){}};
+async function checkMod(t){try{await api("/admin/books?status=pending&limit=1",{headers:{Authorization:"Bearer "+t}});return true}catch(e){if(e.status===401)return false;throw e}}
+const drawMod=()=>MT==="books"?drawModBooks():drawModReviews();
+async function drawModBooks(){const box=$("#modl");if(!box)return;if(!modTok){box.innerHTML="";return}box.innerHTML='<p class="mu" style="margin-top:12px">Yükleniyor…</p>';
+let list;try{list=(await api("/admin/books?status=pending",{headers:{Authorization:"Bearer "+modTok}})).books}catch(e){box.innerHTML=`<p class="mu" style="margin-top:12px">${h(e.message)}</p>`;return}
+list.forEach(x=>{xbooks[x.id]=toLocalBook(x)});
+box.innerHTML=list.length?list.map(x=>`<div class="modrow"><div class="mbk">${cover(xbooks[x.id],"sm")}<div><p><b>${h(x.title)}</b> <span class="mu">${h(x.author)}</span></p><p class="mu" style="font-size:14px">${h(x.genre)}, ${h(x.pages)} sayfa${x.year?`, ${h(x.year)}`:""}; ekleyen ${h(x.addedBy.displayName)} (@${h(x.addedBy.username)})</p><p style="margin-top:6px">${h(x.summary)}</p><p class="mu" style="margin-top:6px">Tavsiye notu: ${h(x.note)}</p></div></div><div class="acts2"><button type="button" class="btn small" data-bst="${h(x.id)}" data-to="approved">Onayla</button><button type="button" class="btn small ghost" data-bst="${h(x.id)}" data-to="rejected">Reddet</button></div></div>`).join(""):'<p class="mu" style="margin-top:12px">Onay bekleyen kitap yok.</p>';paint();
+$$("[data-bst]").forEach(btn=>btn.addEventListener("click",async()=>{try{await api(`/admin/books/${encodeURIComponent(btn.dataset.bst)}`,{method:"PATCH",headers:{Authorization:"Bearer "+modTok},body:JSON.stringify({status:btn.dataset.to})});toast(btn.dataset.to==="approved"?"Kitap yayına alındı":"Kitap reddedildi");await loadCommunity()}catch(e){toast(e.message)}drawMod()}))}
+async function drawModReviews(){const box=$("#modl");if(!box)return;if(!modTok){box.innerHTML="";return}box.innerHTML='<p class="mu" style="margin-top:12px">Yükleniyor…</p>';
+let list;try{list=(await api("/admin/reviews?limit=100",{headers:{Authorization:"Bearer "+modTok}})).reviews}catch(e){box.innerHTML=`<p class="mu" style="margin-top:12px">${h(e.message)}</p>`;return}
+box.innerHTML=list.length?list.map(r=>{const bk=byId(r.bookId);return `<div class="modrow"><div><p><b>${h(bk?bk.t:r.bookId)}</b> <span class="rs">${"★".repeat(r.rating)}</span> ${r.status==="hidden"?'<span class="tagh">gizli</span>':""}</p><p class="mu" style="font-size:14px">${h(r.name||"Anonim okur")}, ${h(fmtY(r.createdAt))}${r.helpful?`, ${r.helpful} faydalı oyu`:""}</p><p style="margin-top:4px">${h(r.text.length>180?r.text.slice(0,180)+"…":r.text)}</p></div><div class="acts2"><button type="button" class="btn small ghost" data-mst="${r.id}" data-to="${r.status==="hidden"?"visible":"hidden"}">${r.status==="hidden"?"Göster":"Gizle"}</button><button type="button" class="btn small ghost" data-mdel="${r.id}">Sil</button></div></div>`}).join(""):'<p class="mu" style="margin-top:12px">Sunucuda henüz yorum yok.</p>';
+$$("[data-mst]").forEach(x=>x.addEventListener("click",async()=>{try{await api(`/admin/reviews/${x.dataset.mst}`,{method:"PATCH",headers:{Authorization:"Bearer "+modTok},body:JSON.stringify({status:x.dataset.to})});toast(x.dataset.to==="hidden"?"Yorum gizlendi":"Yorum yeniden görünür")}catch(e){toast(e.message)}drawMod()}));
+$$("[data-mdel]").forEach(x=>x.addEventListener("click",async()=>{if(x.dataset.arm!=="1"){x.dataset.arm="1";x.textContent="Emin misin?";setTimeout(()=>{x.dataset.arm="";x.textContent="Sil"},4000);return}try{await api(`/admin/reviews/${x.dataset.mdel}`,{method:"DELETE",headers:{Authorization:"Bearer "+modTok}});toast("Yorum kalıcı olarak silindi")}catch(e){toast(e.message)}drawMod()}))}
+function bindMod(){if(!$("#modp"))return;$$("[data-mt]").forEach(t=>t.addEventListener("click",()=>{MT=t.dataset.mt;$$("[data-mt]").forEach(x=>x.setAttribute("aria-pressed",String(x===t)));drawMod()}));if(modOK)drawMod()}
+function bindStars(after){$$("[data-star]").forEach(s=>s.addEventListener("click",()=>{const e=shelf[s.dataset.id];if(!e)return;const v=+s.dataset.star;e.r=e.r===v?0:v;saveS();toast(e.r?`${e.r} yıldız verdin; önerilerin güncellendi`:"Puan kaldırıldı");after()}))}
+
+/* ---------- Ne okusam? ---------- */
+const STEPS=[
+{k:"mood",q:"Şu an nasıl bir his arıyorsun?",o:[["gerilim","Gerilim","Sayfaları çevirmeden duramayayım"],["dusun","Düşündürsün","Kapattıktan sonra da aklımda kalsın"],["kacis","Başka bir dünya","Gerçeklikten biraz uzaklaşayım"],["duygu","Duygulanayım","İnsana dokunan bir hikâye"],["hafif","Hafif ve akıcı","Yorulmadan okuyayım"]]},
+{k:"len",q:"Ne kadar zamanın var?",o:[["kisa","Bir hafta sonu","250 sayfaya kadar"],["orta","Birkaç hafta","251 ile 500 sayfa arası"],["uzun","Uzun bir yolculuk","500 sayfadan uzun"],["any","Fark etmez","Uzunluğa bakma"]]},
+{k:"pace",q:"Hangi tempoda olsun?",o:[["3","Hızlı","Kısa bölümler, bol olay"],["2","Dengeli","Hem olay hem atmosfer"],["1","Ağır ve derin","Acele etmeyen, katmanlı"],["any","Fark etmez","Tempoya bakma"]]},
+{k:"extra",q:"Son olarak: kaçınmak istediğin ya da özellikle istediğin bir şey?",multi:true,o:[["yoğun şiddet","Yoğun şiddet olmasın","İşkence dahil"],["cinsel şiddet","Cinsel şiddet olmasın","İstismar teması dahil"],["intihar teması","İntihar teması olmasın",""],["yerli","Yerli yazar olsun","Türk edebiyatından seç"]]}];
+const AVOID={"yoğun şiddet":["yoğun şiddet","işkence"],"cinsel şiddet":["cinsel şiddet","istismar teması"],"intihar teması":["intihar teması"]};
+const W={step:0,a:{mood:null,len:null,pace:null,extra:[]},res:null};
+function recommend(a){const w=taste();const want=a.extra.includes("yerli");const bad=a.extra.filter(x=>AVOID[x]).flatMap(x=>AVOID[x]);const max=80+15+(want?10:0);
+return books.filter(b=>unread(b)&&!b.warn.some(x=>bad.includes(x))).map(b=>{let s=0;const why=[];
+if(b.mood.includes(a.mood)){s+=40;why.push("His: "+MOODS[a.mood])}
+const bk=bucket(b.p);if(a.len==="any"){s+=20}else if(bk===a.len){s+=20;why.push(`~${b.p} sayfa`)}else if(Math.abs(["kisa","orta","uzun"].indexOf(bk)-["kisa","orta","uzun"].indexOf(a.len))===1)s+=8;
+if(a.pace==="any"){s+=20}else{const d=Math.abs(b.pace-(+a.pace));if(!d){s+=20;why.push("Tempo: "+PACE[b.pace].toLocaleLowerCase("tr"))}else if(d===1)s+=8}
+const t=tScore(b,w);if(t>0){s+=Math.min(15,t*2);why.push("Zevkine yakın")}
+if(want){if(b.tr){s+=10;why.push("Yerli yazar")}else s-=30}
+return [b,Math.max(0,Math.min(99,Math.round(s/max*100))),why,t]}).sort((x,y)=>y[1]-x[1]||y[3]-x[3]).slice(0,3)}
+function wizHTML(){if(W.res){return W.res.length?`<h2>Sana üç öneri</h2><p class="mu" style="margin-top:4px">Okuduğun ya da okumakta olduğun kitaplar dışarıda bırakıldı.</p><div style="margin-top:14px">${W.res.map(([b,p,why])=>`<div class="res">${cover(b,"sm")}<div class="rbody"><h3><a href="#k-${h(b.id)}">${h(b.t)}</a></h3><p class="mu">${h(b.a)}</p><div class="rchips">${why.map(x=>`<span>${h(x)}</span>`).join("")}</div><button type="button" class="btn small ghost" data-want="${h(b.id)}">${shelf[b.id]?"Okuyacaklarında":"Okuyacaklarıma ekle"}</button></div><div class="pct">%${p}<small>eşleşme</small></div></div>`).join("")}</div><div class="wzfoot" style="margin-top:18px"><button type="button" class="btn ghost" id="wback">Cevapları değiştir</button><button type="button" class="btn" id="wreset">Baştan başla</button></div>`:`<div class="empty"><p>Bu seçimlere uyan, henüz okumadığın bir kitap kalmadı. Bir iki tercihi gevşetmeyi dene.</p><p style="margin-top:12px"><button type="button" class="btn" id="wback">Cevapları değiştir</button></p></div>`}
+const S=STEPS[W.step],v=W.a[S.k];
+return `<div class="steps" aria-hidden="true">${STEPS.map((_,i)=>`<i class="${i<=W.step?"on":""}"></i>`).join("")}</div><p class="mu">Soru ${W.step+1} / ${STEPS.length}</p><h2 style="margin-top:4px">${S.q}</h2>
+<div class="opts">${S.o.map(([k,l,d])=>`<button type="button" class="opt" data-k="${k}" aria-pressed="${S.multi?v.includes(k):v===k}"><b>${l}</b>${d?`<span>${d}</span>`:""}</button>`).join("")}</div>
+<div class="wzfoot"><button type="button" class="btn ghost" id="wprev" ${W.step?"":"disabled"}>Geri</button>${S.multi?'<button type="button" class="btn" id="wgo">Önerileri göster</button>':`<button type="button" class="btn" id="wnext" ${v?"":"disabled"}>İleri</button>`}</div>`}
+function bindWiz(){const box=$("#wiz");box.innerHTML=wizHTML();paint();
+$$("#wiz .opt").forEach(o=>o.addEventListener("click",()=>{const S=STEPS[W.step];if(S.multi){const arr=W.a.extra;const i=arr.indexOf(o.dataset.k);i<0?arr.push(o.dataset.k):arr.splice(i,1);bindWiz()}else{W.a[S.k]=o.dataset.k;W.step++;bindWiz()}}));
+const on=(id,f)=>{const el=$(id);if(el)el.addEventListener("click",f)};
+on("#wprev",()=>{if(W.step>0){W.step--;bindWiz()}});on("#wnext",()=>{W.step++;bindWiz()});on("#wgo",()=>{W.res=recommend(W.a);bindWiz()});
+on("#wback",()=>{W.res=null;W.step=STEPS.length-1;bindWiz()});on("#wreset",()=>{W.res=null;W.step=0;W.a={mood:null,len:null,pace:null,extra:[]};bindWiz()});
+$$("#wiz [data-want]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.want;if(!shelf[id]){shelf[id]={s:"want",r:0,pg:0};saveS();toast("Okuyacaklarına eklendi")}bindWiz()}))}
+
+/* librarian: Claude when the page can ask it, otherwise a local matcher */
+let sample=null,aiChecked=false,ctl=null;
+(async()=>{try{sample=window.claude&&window.claude.use?await window.claude.use("sample"):null}catch(e){sample=null}aiChecked=true;const s=$("#aisrc");if(s)s.textContent=srcText()})();
+const srcText=()=>sample?"Cevapları Claude yazıyor; yalnızca bu katalogdan önerir.":aiChecked?"Çevrimdışı öneri motoru: sorundaki kelimeleri, tür ve tempo ipuçlarını katalogla eşleştirir.":"Kütüphaneci hazırlanıyor…";
+function shelfSummary(){const d=[],r=[],wn=[];for(const [id,e] of Object.entries(shelf)){const b=byId(id);if(!b)continue;if(e.s==="done")d.push(`${b.t}${e.r?` (${e.r}/5)`:""}`);else if(e.s==="reading")r.push(b.t);else wn.push(b.t)}return `Okudukları: ${d.join(", ")||"yok"}\nŞu an okuduğu: ${r.join(", ")||"yok"}\nOkumak istedikleri: ${wn.join(", ")||"yok"}`}
+function localAsk(q){const s=low(q);let len=null,pace=null;if(/kısa|hafta ?sonu|ince|hızlıca bit/.test(s))len="kisa";if(/uzun|kalın|tatil boyu/.test(s))len="uzun";if(/hızlı|sürükleyici|akıcı|elimden bırakam/.test(s))pace=3;if(/ağır|derin|yavaş/.test(s))pace=1;const easy=/başla|ilk kez|hiç .*okumadım|yeni başlı/.test(s);
+const ref=books.find(b=>s.includes(low(b.t)));const toks=s.split(/[^a-zçğıöşüâîû0-9]+/).filter(x=>x.length>2&&!["gibi","bir","ama","daha","için","olan","olsun","kitap","istiyorum","öner","bana","şey","neden","nereden","başlayayım","hiç","okumadım"].includes(x));
+const syn={cinayet:"Polisiye",dedektif:"Polisiye",polisiye:"Polisiye",gerilim:"Gerilim",uzay:"Bilimkurgu",bilimkurgu:"Bilimkurgu",fantastik:"Fantastik",büyü:"Fantastik",distopya:"Distopya",klasik:"Klasik",yerli:"Türk edebiyatı",türk:"Türk edebiyatı"};
+const sc=books.filter(b=>unread(b)&&(!ref||b.id!==ref.id)).map(b=>{let v=0;const hay=low([b.t,b.a,b.g,...b.tags,...b.mood.map(m=>MOODS[m])].join(" "));toks.forEach(t=>{if(hay.includes(t))v+=2;else if(low(b.hook).includes(t))v+=1;if(syn[t]&&b.g===syn[t])v+=3});
+if(ref){const sim=b.tags.filter(t=>ref.tags.includes(t)).length*2+(b.g===ref.g?3:0)+(b.a===ref.a?2:0)+b.mood.filter(m=>ref.mood.includes(m)).length;if(!sim)return [b,0];v+=sim;if(/daha kısa/.test(s)){if(b.p<ref.p)v+=3;else v-=2}else if(len&&bucket(b.p)===len)v+=4}else if(len&&bucket(b.p)===len)v+=4;
+if(pace&&b.pace===pace)v+=3;if(easy&&v>0)v+=(3-b.diff)*2;return [b,v]}).sort((a,c)=>c[1]-a[1]).filter(x=>x[1]>0).slice(0,3);
+const picks=sc.length?sc.map(x=>x[0]):books.filter(unread).slice(0,3);
+const txt=ref?`${ref.t} sevenlere katalogdan en yakın kitaplar bunlar. Kartlara tıklayıp ön gösterimlerine bakabilirsin.`:sc.length?"Sorunla en iyi eşleşen kitaplar bunlar. Kartlardan ön gösterime geçebilirsin.":"Sorunu tam eşleştiremedim; şimdilik rafın sevilenlerinden birkaçını bırakıyorum. Tür, uzunluk ya da sevdiğin bir kitabın adını yazarsan daha iyi önerebilirim.";
+return {text:txt,ids:picks.map(b=>b.id)}}
+function showPicks(ids){const bs=ids.map(byId).filter(Boolean);$("#apicks").innerHTML=bs.length?`<div style="margin-top:16px">${bs.map(b=>`<div class="mini">${cover(b,"sm")}<div><a href="#k-${h(b.id)}">${h(b.t)}</a><p class="mu" style="font-size:14px">${h(b.a)}, ~${b.p} sayfa, tempo ${PACE[b.pace].toLocaleLowerCase("tr")}</p></div></div>`).join("")}</div>`:"";paint()}
+async function ask(){const q=$("#aq").value.trim();if(!q){$("#aq").focus();return}
+const out=$("#aout");out.textContent="";$("#apicks").innerHTML="";const btn=$("#abtn");
+if(!sample){const r=localAsk(q);out.textContent=r.text;showPicks(r.ids);return}
+if(ctl)ctl.abort();ctl=new AbortController();btn.disabled=true;out.textContent="Kütüphaneci düşünüyor…";
+const cat=books.map(b=>`${b.id} | ${b.t} | ${b.a} | ${b.g} | ${b.p} sayfa | tempo: ${PACE[b.pace]} | his: ${b.mood.map(m=>MOODS[m]).join(", ")} | ${b.tags.join(", ")} | uyarılar: ${b.warn.join(", ")||"yok"}`).join("\n");
+const prompt=`Sen “Okumadan Önce” adlı kişisel kütüphane sitesinin kütüphanecisisin. Okura Türkçe, sıcak ve kısa (en fazla 5 cümle) cevap ver. Yalnızca aşağıdaki katalogdaki kitapları öner; katalogda olmayan bir kitabı önerme. Kitapların sonunu ya da sürprizlerini asla verme. Okurun bitirdiği ya da şu an okuduğu kitapları önerme. Okurun içerik uyarılarıyla ilgili isteklerine uy. Cevabının en son satırına, önerdiğin kitapların kimliklerini tam olarak şu biçimde yaz: KITAPLAR: kimlik1, kimlik2 (en fazla 3 kitap).\n\nKATALOG (kimlik | ad | yazar | tür | uzunluk | tempo | his | etiketler | içerik uyarıları):\n${cat}\n\nOKURUN RAFI:\n${shelfSummary()}\n\nOKURUN SORUSU:\n${q}`;
+try{const res=await sample(prompt,{modelTier:"quick",cache:false,signal:ctl.signal,onText:({text})=>{out.textContent=String(text||"").replace(/\n?KITAPLAR:[\s\S]*$/,"").trim()}});
+const full=String(res&&res.text||"");out.textContent=full.replace(/\n?KITAPLAR:[\s\S]*$/,"").trim();const m=full.match(/KITAPLAR:\s*([^\n]+)/);showPicks(m?m[1].split(/[,\s]+/).map(x=>x.trim()).filter(Boolean).slice(0,3):[])}
+catch(e){if(e&&e.name==="AbortError")return;if(e&&e.code==="not_granted"){sample=null;$("#aisrc").textContent=srcText()}const r=localAsk(q);out.textContent=(e&&e.code==="rate_limited"?"Kütüphaneci biraz yoruldu, birkaç dakika sonra yine sor. Şimdilik çevrimdışı öneriler: ":"")+r.text;showPicks(r.ids)}
+finally{btn.disabled=false}}
+function vWizard(){
+app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Ne okusam?</h1><p class="lead">Dört soruluk sihirbazla seç ya da kütüphaneciye kendi cümlelerinle sor. İkisi de puanladığın kitapları hesaba katar.</p></div></section>
+<section class="band" style="padding-top:8px"><div class="wrap wz"><div class="panel" id="wiz" style="padding:clamp(20px,3vw,32px)"></div>
+<div class="panel ask"><h2>Kütüphaneciye sor</h2><p class="src" id="aisrc">${srcText()}</p><form id="aform" style="margin-top:14px"><label for="aq" class="vh">Sorun</label><textarea id="aq" placeholder="Örneğin: Kardan Adam gibi ama daha kısa bir şey"></textarea>
+<div class="ex">${["Kardan Adam gibi ama daha kısa bir şey","Hiç bilimkurgu okumadım, nereden başlayayım?","Hafta sonu bitirebileceğim sürükleyici bir kitap","Yerli yazarlardan düşündüren bir roman"].map(x=>`<button type="button" data-ex="${h(x)}">${h(x)}</button>`).join("")}</div>
+<button class="btn" id="abtn" type="submit">Sor</button></form><div class="answer" id="aout" aria-live="polite"></div><div id="apicks"></div></div></div></section>`;
+bindWiz();
+$("#aform").addEventListener("submit",e=>{e.preventDefault();ask()});
+$$("[data-ex]").forEach(b=>b.addEventListener("click",()=>{$("#aq").value=b.dataset.ex;ask()}));
+}
+
+/* ---------- Rafım ---------- */
+function vRaf(){
+const ent=Object.entries(shelf).filter(([id])=>byId(id));
+const list=s=>ent.filter(([,e])=>e.s===s).map(([id,e])=>[byId(id),e]);
+const reading=list("reading"),want=list("want"),done=list("done");
+const pages=done.reduce((a,[b])=>a+b.p,0)+reading.reduce((a,[,e])=>a+(e.pg||0),0);
+const gs={};done.forEach(([b,e])=>{gs[b.g]=(gs[b.g]||0)+(e.r||3)});const fav=Object.entries(gs).sort((a,c)=>c[1]-a[1])[0];
+const sers=[...new Set(ent.filter(([,e])=>e.s!=="want").map(([id])=>byId(id).ser&&byId(id).ser.k).filter(k=>k&&SERIES[k]&&SERIES[k].list))];
+app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Rafım</h1><p class="lead">${rafLead()}</p>
+<div class="figs"><div><b>${done.length}</b><span>kitap bitti</span></div><div><b>${pages.toLocaleString("tr-TR")}</b><span>sayfa okundu</span></div><div><b>${want.length}</b><span>kitap sırada</span></div><div><b>${fav?h(fav[0]):"–"}</b><span>en sevdiğin tür</span></div></div></div></section>
+<section class="band" style="padding-top:12px"><div class="wrap">
+<h2>Şu an okuduklarım</h2>
+${reading.length?reading.map(([b,e])=>{const left=Math.max(0,b.p-(e.pg||0));return `<div class="now">${book3d(b,150)}<div><h3 style="font-size:26px"><a href="#k-${h(b.id)}" style="color:inherit;text-decoration:none">${h(b.t)}</a></h3><p class="mu">${h(b.a)}</p><div class="bar" style="max-width:520px;margin-top:14px"><i style="width:${pct(b)}%"></i></div><div class="row"><label>Sayfa <input type="number" min="0" max="${b.p}" value="${e.pg||0}" data-pg="${h(b.id)}" id="pg-${h(b.id)}"></label><span class="mu">/ ${b.p}; %${pct(b)} bitti, günde ${st.ppd} sayfayla ${Math.ceil(left/st.ppd)} gün kaldı</span><button type="button" class="btn small" data-fin="${h(b.id)}">Bitirdim</button></div></div></div>`}).join(""):`<div class="empty" style="margin-top:14px"><p>Şu an okuduğun bir kitap yok. <a href="#ne-okusam">Ne okusam?</a> sihirbazı yardımcı olabilir.</p></div>`}
+${sers.length?`<section class="rowsec"><div class="rowhead"><div><h2>Seri takibi</h2><p>Sıradaki kitap hep hazır</p></div></div><div class="series">${sers.map(k=>{const S=SERIES[k];const stt=S.list.map(t=>{const b=books.find(x=>x.t===t);return b&&shelf[b.id]?shelf[b.id].s:null});const nx=stt.findIndex(x=>x!=="done"&&x!=="reading");const nb=nx>=0?books.find(x=>x.t===S.list[nx]):null;
+return `<div class="srow"><h3>${h(S.name)}</h3><div class="dots">${S.list.map((t,i)=>`<i class="${stt[i]==="done"?"d":stt[i]==="reading"?"r":""}" title="${h(t)}">${i+1}</i>`).join("")}</div><p>${nx<0?"Bu seriyi bitirdin.":`Sıradaki: ${nb?`<a href="#k-${h(nb.id)}">${h(S.list[nx])}</a>`:`<b>${h(S.list[nx])}</b> <span class="mu">(katalogda yok; Yönetim'den ekleyebilirsin)</span>`}, ${nx+1}. kitap`}</p></div>`}).join("")}</div></section>`:""}
+<section class="rowsec"><div class="rowhead"><div><h2>Okuyacaklarım</h2><p>${want.length} kitap</p></div></div>${want.length?`<div class="ledge">${want.map(([b])=>`<div class="li"><a href="#k-${h(b.id)}" aria-label="${h(b.t)}">${cover(b)}</a><div class="under"><a href="#k-${h(b.id)}">${h(b.t)}</a><div class="chipline"><button type="button" class="btn small" data-start="${h(b.id)}">Başla</button><button type="button" class="btn small ghost" data-rm="${h(b.id)}">Kaldır</button></div></div></div>`).join("")}</div>`:'<p class="mu">Liste boş.</p>'}</section>
+<section class="rowsec"><div class="rowhead"><div><h2>Okuduklarım</h2><p>${done.length} kitap</p></div></div>${done.length?`<div class="ledge">${done.map(([b,e])=>`<div class="li"><a href="#k-${h(b.id)}" aria-label="${h(b.t)}">${cover(b)}</a><div class="under"><a href="#k-${h(b.id)}">${h(b.t)}</a>${starBtns(e.r,b.id)}<button type="button" class="btn small ghost" data-rm="${h(b.id)}">Kaldır</button></div></div>`).join("")}</div>`:'<p class="mu">Henüz bitirdiğin kitap yok.</p>'}</section>
+<section class="rowsec panel"><h2>Okuma hızım</h2><p class="mu" style="margin:4px 0 14px">Süre tahminleri ve bitiş tarihleri bu değerlerle hesaplanır.</p><div class="settings"><label>Günde <input type="number" id="s-ppd" min="1" max="500" value="${st.ppd}"> sayfa</label><label>Saatte <input type="number" id="s-pph" min="5" max="200" value="${st.pph}"> sayfa</label><button type="button" class="btn ghost" id="clear" style="margin-left:auto">${seeded?"Örnek rafı boşalt":"Rafı boşalt"}</button></div></section>
+</div></section>`;
+paint();
+$$("[data-pg]").forEach(inp=>inp.addEventListener("change",()=>{const b=byId(inp.dataset.pg);const v=Math.max(0,Math.min(b.p,Math.round(+inp.value||0)));shelf[b.id].pg=v;saveS();if(v>=b.p){shelf[b.id].s="done";shelf[b.id].fin=new Date().toISOString().slice(0,10);saveS();toast("Bitirdin! Puanını verebilirsin")}vRaf()}));
+$$("[data-fin]").forEach(x=>x.addEventListener("click",()=>{setStatus(x.dataset.fin,"done");vRaf()}));
+$$("[data-start]").forEach(x=>x.addEventListener("click",()=>{setStatus(x.dataset.start,"reading");vRaf()}));
+$$("[data-rm]").forEach(x=>x.addEventListener("click",()=>{const id=x.dataset.rm,old=clone(shelf[id]);delete shelf[id];saveS();toast("Raftan çıkarıldı",()=>{shelf[id]=old;saveS();vRaf()});vRaf()}));
+bindStars(vRaf);
+$("#s-ppd").addEventListener("change",e=>{st.ppd=Math.max(1,+e.target.value||30);saveSet();vRaf()});
+$("#s-pph").addEventListener("change",e=>{st.pph=Math.max(5,+e.target.value||40);saveSet();vRaf()});
+$("#clear").addEventListener("click",()=>{const old=clone(shelf);shelf={};saveS();toast("Raf boşaltıldı",()=>{shelf=old;saveS();vRaf()});vRaf()});
+}
+
+/* ---------- Yönetim ---------- */
+let edId=null,resetArm=false;
+const slug=t=>{let s=low(t).replace(/[çğıöşüâîû]/g,c=>({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u",â:"a",î:"i",û:"u"}[c])).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"kitap";let id=s,i=2;while(byId(id))id=s+"-"+i++;return id};
+const blank={t:"",a:"",y:new Date().getFullYear(),g:"Roman",p:300,pace:2,diff:2,mood:[],tags:[],hook:"",first:"",chars:[],place:"",era:"",ser:null,warn:[],fans:"",hard:"",tip:"",tr:false,cv:null,img:"",ed:"",plus:[],minus:[],prof:null,aw:[],ad:[],bio:""};
+function formHTML(b){const sk=b.ser?b.ser.k:"";return `<form class="ed" id="ed"><h2>${edId?"Kitabı düzenle":"Yeni kitap ekle"}</h2>
+<label>Kitap adı *<input type="text" id="f-t" required value="${h(b.t)}"></label>
+<label>Yazar *<input type="text" id="f-a" required value="${h(b.a)}"></label>
+<div class="r3"><label>Yıl<input type="number" id="f-y" value="${h(b.y)}"></label><label>Sayfa *<input type="number" id="f-p" min="1" required value="${h(b.p)}"></label><label>Tür<select id="f-g">${GENRES.map(g=>`<option ${g===b.g?"selected":""}>${g}</option>`).join("")}</select></label></div>
+<div class="cvrow"><div id="fprev">${b.t?cover({...blank,...b,id:b.id||"yeni"},"sm"):""}</div><div class="r2"><label>Open Library kapak no<input type="text" id="f-cv" inputmode="numeric" value="${h(b.cv||"")}" placeholder="örn. 10851319"></label><label>ya da kapak resmi adresi<input type="url" id="f-img" value="${h(b.img||"")}" placeholder="https://…"></label></div></div>
+<p><button type="button" class="btn small ghost" id="fcvfind">Kapağı otomatik bul</button></p>
+<div class="r2"><label>Tempo<select id="f-pace">${[1,2,3].map(i=>`<option value="${i}" ${+b.pace===i?"selected":""}>${PACE[i]}</option>`).join("")}</select></label><label>Zorluk<select id="f-diff">${[1,2,3].map(i=>`<option value="${i}" ${+b.diff===i?"selected":""}>${DIFF[i]}</option>`).join("")}</select></label></div>
+<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin-bottom:4px">Verdiği his</legend><div class="cks">${Object.entries(MOODS).map(([k,l])=>`<label><input type="checkbox" name="mood" value="${k}" ${b.mood.includes(k)?"checked":""}>${l}</label>`).join("")}<label><input type="checkbox" id="f-tr" ${b.tr?"checked":""}>Yerli yazar</label></div></fieldset>
+<label>Etiketler (virgülle)<input type="text" id="f-tags" value="${h(b.tags.join(", "))}"></label>
+<label>Ne hakkında (spoilersız)<textarea id="f-hook">${h(b.hook)}</textarea></label>
+<label>İlk 50 sayfada<textarea id="f-first">${h(b.first)}</textarea></label>
+<label>Karakterler (her satıra “Ad: açıklama”)<textarea id="f-chars">${h(b.chars.map(c=>c[0]+": "+c[1]).join("\n"))}</textarea></label>
+<div class="r2"><label>Nerede<input type="text" id="f-place" value="${h(b.place)}"></label><label>Ne zaman<input type="text" id="f-era" value="${h(b.era)}"></label></div>
+<div class="r2"><label>Seri<select id="f-ser"><option value="">Seri yok</option>${Object.entries(SERIES).map(([k,S])=>`<option value="${k}" ${k===sk?"selected":""}>${h(S.name)}</option>`).join("")}</select></label><label>Serideki sırası<input type="number" id="f-sern" min="1" value="${h(b.ser&&b.ser.n||"")}"></label></div>
+<label>İçerik notları (virgülle)<input type="text" id="f-warn" value="${h(b.warn.join(", "))}" placeholder="yoğun şiddet, küfürlü dil"></label>
+<label>Kimler sever<input type="text" id="f-fans" value="${h(b.fans)}"></label>
+<label>Kimler zorlanabilir<input type="text" id="f-hard" value="${h(b.hard)}"></label>
+<label>Kütüphaneci notu<textarea id="f-tip">${h(b.tip)}</textarea></label>
+<label>Editörün notu<textarea id="f-ed">${h(b.ed||"")}</textarea></label>
+<div class="r2"><label>Neden okumalı (her satıra bir madde)<textarea id="f-plus">${h((b.plus||[]).join("\n"))}</textarea></label><label>Nelere hazırlıklı ol (her satıra bir madde)<textarea id="f-minus">${h((b.minus||[]).join("\n"))}</textarea></label></div>
+<label>Yazar hakkında<textarea id="f-bio" placeholder="${h(AUTH[b.a]||"Yazarın kısa biyografisi")}">${h(b.bio||"")}</textarea></label>
+<p class="mu" id="ferr" role="alert"></p>
+<div class="wzfoot"><button type="button" class="btn ghost" id="fcancel">${edId?"Vazgeç":"Temizle"}</button><button class="btn" type="submit">${edId?"Kaydet":"Rafa ekle"}</button></div></form>`}
+function vAdmin(){
+if(apiOK===null){app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Yönetim</h1><p class="lead">Yükleniyor…</p></div></section>`;return}
+if(apiOK&&!modOK){
+app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Yönetici girişi</h1><p class="lead">Bu sayfa yalnızca site yöneticisi içindir. Render'da servisin Environment sekmesindeki <b>ADMIN_TOKEN</b> değeriyle gir.</p></div></section>
+<section class="band" style="padding-top:8px"><div class="wrap"><form class="panel rform gate" id="gatef"><label>Yönetici anahtarı<input type="password" id="gatet" autocomplete="off" required placeholder="ADMIN_TOKEN"></label><p class="mu" id="gerr" role="alert"></p><button class="btn" type="submit">Giriş</button></form></div></section>`;
+const enter=async(t,quiet)=>{const err=$("#gerr");try{if(await checkMod(t)){setModTok(t);modOK=true;if(location.hash==="#yonetim")vAdmin();return}setModTok("");if(!quiet&&err)err.textContent="Anahtar hatalı."}catch(e){if(err)err.textContent=errText(e)}};
+$("#gatef").addEventListener("submit",e=>{e.preventDefault();enter($("#gatet").value.trim(),false)});
+if(modTok&&!modTried){modTried=true;enter(modTok,true)}else $("#gatet").focus();
+return}
+const b=edId?byId(edId):blank;const own=books.filter(x=>!x.community).length;
+app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Yönetim</h1><p class="lead">${apiOK?"Okurların eklediği kitapları onayla, yorumları yönet.":"Bu önizlemede yalnızca kataloğu bu tarayıcıda düzenleyebilirsin."}</p>${modOK?'<div class="acts"><button type="button" class="btn ghost small" id="modout">Yönetici çıkışı</button></div>':""}</div></section>
+<section class="band" style="padding-top:8px"><div class="wrap">${apiOK?modPanel():offlineNote}
+<details class="panel adv" id="adv" style="margin-top:28px"${advOpen||edId||!apiOK?" open":""}><summary>Gelişmiş: kataloğu bu tarayıcıda düzenle</summary><p class="mu" style="margin:8px 0 18px">Sitenin kendi kataloğunda ${own} kitap var. Buradaki değişiklikler yalnızca bu tarayıcıya kaydedilir; diğer okurlar görmez. Herkesin göreceği değişiklikler için kitap bilgilerini koddaki katalogda güncelle.</p>
+<div class="adm"><div><div class="scroll"><table class="stack"><thead><tr><th><span class="vh">Kapak</span></th><th>Kitap</th><th>Yazar</th><th>Tür</th><th style="text-align:right">Sayfa</th><th><span class="vh">İşlemler</span></th></tr></thead><tbody>
+${books.map(x=>`<tr><td>${cover(x,"sm")}</td><td><a href="#k-${h(x.id)}">${h(x.t)}</a></td><td>${h(x.a)}</td><td class="mu">${h(x.g)}</td><td class="n">${h(x.p)}</td><td><div class="acts2">${x.community?'<span class="tagh">Okur önerisi</span>':`<button type="button" class="btn small ghost" data-ed="${h(x.id)}">Düzenle</button><button type="button" class="btn small ghost" data-del="${h(x.id)}">Sil</button>`}</div></td></tr>`).join("")}
+</tbody></table></div>
+<p style="margin-top:16px"><button type="button" class="btn ghost small" id="jreset">Örnek kataloğa dön</button></p></div>
+<div class="panel sticky">${formHTML(b||blank)}</div></div></details></div></section>`;
+$("#adv").addEventListener("toggle",e=>{advOpen=e.target.open});
+const mo=$("#modout");if(mo)mo.addEventListener("click",()=>{setModTok("");modOK=false;modTried=true;toast("Yönetici oturumu kapatıldı");vAdmin()});
+paint();
+$$("[data-ed]").forEach(x=>x.addEventListener("click",()=>{edId=x.dataset.ed;vAdmin();$("#f-t").focus()}));
+$$("[data-del]").forEach(x=>x.addEventListener("click",()=>{const id=x.dataset.del,i=books.findIndex(b=>b.id===id),old=books[i],os=shelf[id];books.splice(i,1);delete shelf[id];delIds.add(id);saveDel();saveB();saveS();if(edId===id)edId=null;toast(`“${old.t}” silindi`,()=>{books.splice(i,0,old);if(os)shelf[id]=os;delIds.delete(id);saveDel();saveB();saveS();vAdmin()});vAdmin()}));
+$("#fcancel").addEventListener("click",()=>{edId=null;vAdmin()});
+$("#fcvfind").addEventListener("click",async ev=>{const t=$("#f-t").value.trim(),a=$("#f-a").value.trim();if(!t){$("#ferr").textContent="Önce kitap adını yaz.";return}if(!coverOK){toast("Kapak aramak için sayfayı kendi tarayıcında aç");return}ev.target.disabled=true;ev.target.textContent="Aranıyor…";const c=await olFind(t,a);ev.target.disabled=false;ev.target.textContent="Kapağı otomatik bul";if(c){$("#f-cv").value=c;$("#fprev").innerHTML=cover({...blank,id:"onizleme",t,a,cv:c},"sm");books.push({...blank,id:"onizleme",t,a,cv:c});paint();books.pop();toast("Kapak bulundu")}else toast("Bu kitap için kapak bulunamadı")});
+$("#ed").addEventListener("submit",e=>{e.preventDefault();const v=id=>$(id).value.trim();const t=v("#f-t"),a=v("#f-a"),p=Math.round(+v("#f-p"));
+if(!t||!a||!(p>0)){$("#ferr").textContent="Kitap adı, yazar ve sayfa sayısı gerekli.";return}
+const img=v("#f-img");if(img&&!/^https:\/\//i.test(img)){$("#ferr").textContent="Kapak adresi https:// ile başlamalı.";return}
+const list=s=>s.split(",").map(x=>x.trim()).filter(Boolean);const sk=v("#f-ser");
+const nb={...(edId?byId(edId):blank),t,a,p,y:Math.round(+v("#f-y"))||"",g:v("#f-g"),pace:+v("#f-pace"),diff:+v("#f-diff"),mood:$$("[name=mood]:checked").map(c=>c.value),tags:list(v("#f-tags")),hook:v("#f-hook")||"Henüz bir tanıtım yazılmadı.",first:v("#f-first")||"Henüz eklenmedi.",chars:v("#f-chars").split("\n").map(l=>l.split(":")).filter(x=>x[0].trim()).map(([n,...d])=>[n.trim(),d.join(":").trim()]),place:v("#f-place"),era:v("#f-era"),ser:sk?{k:sk,n:+v("#f-sern")||undefined}:null,warn:list(v("#f-warn")).map(low),fans:v("#f-fans")||"Henüz eklenmedi.",hard:v("#f-hard")||"Henüz eklenmedi.",tip:v("#f-tip"),ed:v("#f-ed"),plus:v("#f-plus").split("\n").map(x=>x.trim()).filter(Boolean),minus:v("#f-minus").split("\n").map(x=>x.trim()).filter(Boolean),bio:v("#f-bio"),tr:$("#f-tr").checked,cv:+v("#f-cv").replace(/\D/g,"")||null,img};
+if(edId){const i=books.findIndex(b=>b.id===edId);books[i]=nb;delete ccache[edId];toast("Kaydedildi")}else{nb.id=slug(t);books.push(nb);toast(`“${t}” rafa eklendi`)}
+saveB();edId=null;vAdmin();if(coverOK)findMissing()});
+$("#jreset").addEventListener("click",ev=>{if(!resetArm){resetArm=true;ev.target.textContent="Emin misin? Tekrar tıkla";setTimeout(()=>{resetArm=false;const b=$("#jreset");if(b)b.textContent="Örnek kataloğa dön"},4000);return}resetArm=false;const old=books;books=clone(DEFAULT);delIds.clear();saveDel();saveB();toast("Örnek katalog geri yüklendi",()=>{books=old;saveB();vAdmin()});vAdmin()});
+bindMod();
+}
+
+/* ---------- router ---------- */
+let lastView="";
+function render(){clearInterval(H.timer);const r=(location.hash||"#kesfet").slice(1);const view=r.startsWith("k-")?"detail":(["kesfet","ne-okusam","rafim","yonetim","oner","profil"].includes(r)?r:"kesfet");
+$$("#nav a").forEach(a=>{if(a.getAttribute("href")==="#"+(view==="detail"?"kesfet":view))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+if(view==="detail")vDetail(r.slice(2));else if(view==="ne-okusam")vWizard();else if(view==="rafim")vRaf();else if(view==="yonetim")vAdmin();else if(view==="oner")vOner();else if(view==="profil")vProfil();else vKesfet();
+if(r!==lastView){window.scrollTo(0,0);lastView=r}}
+window.addEventListener("hashchange",render);
+render();
+async function onApi(){if(apiOK){await loadMe();if(me)await attachShelf();await loadCommunity();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}drawInstall();updateNav();render()}
+(async()=>{if(!/^https?:$/.test(location.protocol)){apiOK=false;onApi();return}const c=new AbortController();const t=setTimeout(()=>c.abort(),4000);try{const r=await fetch(API+"/health",{signal:c.signal,cache:"no-store",credentials:"include"});const j=await r.json();apiOK=!!(r.ok&&j&&j.ok);if(apiOK)apiCfg=j}catch(e){apiOK=false}clearTimeout(t);onApi()})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,773 @@
+{
+  "info": {
+    "name": "Okumadan Önce API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Okumadan Önce REST API'si. Önce sunucuyu çalıştır (npm start), sonra klasörleri sırayla gönder. Postman oturum çerezini kendisi saklar. 'Kitap ekle' isteği bookId'yi, 'Yorum ekle' isteği reviewId'yi koleksiyon değişkenlerine kaydeder."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "username",
+      "value": "postman_okur"
+    },
+    {
+      "key": "password",
+      "value": "cokgizli123"
+    },
+    {
+      "key": "bookId",
+      "value": ""
+    },
+    {
+      "key": "catalogBookId",
+      "value": "kardan"
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": "buraya-uzun-ve-rastgele-bir-anahtar-yaz"
+    }
+  ],
+  "item": [
+    {
+      "name": "Genel",
+      "item": [
+        {
+          "name": "Sağlık kontrolü",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tüm kitapların okur puanları",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/ratings"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Üyelik",
+      "item": [
+        {
+          "name": "Üye ol",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"displayName\": \"Postman Okur\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 ya da 409 (zaten var) döner', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Giriş yap",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));",
+                  "pm.test('kullanıcı döner', () => pm.expect(pm.response.json().user.username).to.eql(pm.collectionVariables.get('username')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ben kimim",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Etkinliklerim",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me/activity"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Okur kitapları ve tavsiyeler",
+      "item": [
+        {
+          "name": "Kitap ekle",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Kırmızı Pazartesi\",\n  \"author\": \"Gabriel García Márquez\",\n  \"year\": 1981,\n  \"pages\": 120,\n  \"genre\": \"Roman\",\n  \"summary\": \"Bir kasabada herkesin önceden bildiği bir cinayetin, adım adım nasıl engellenemediğini anlatan kısa bir roman.\",\n  \"coverId\": null,\n  \"note\": \"Kısa ama çok etkileyici; bir oturuşta okunuyor.\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('201 ya da 409 (zaten eklenmiş) döner', () => pm.expect([201, 409]).to.include(pm.response.code));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('bookId', j.book.id);",
+                  "if (pm.response.code === 409) pm.collectionVariables.set('bookId', j.error.details[0].existingId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Geçersiz kitap (400 beklenir)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"X\",\n  \"pages\": 0,\n  \"genre\": \"Uzay\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 döner', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Yayındaki okur kitapları",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tek okur kitabı",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books/{{bookId}}"
+          }
+        },
+        {
+          "name": "Tavsiye bırak ya da güncelle",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/books/{{catalogBookId}}/recommendations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Kısa bölümleri ve kış atmosferiyle bir solukta okunuyor.\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 ya da 200 döner', () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kitabın tavsiyeleri",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books/{{catalogBookId}}/recommendations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "En çok tavsiye edilenler",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/recommendations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tavsiyemi kaldır",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/books/{{catalogBookId}}/recommendations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 döner', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rafım",
+      "item": [
+        {
+          "name": "Rafım",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/shelf"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rafa ekle: okuyorum",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/shelf/{{catalogBookId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"reading\",\n  \"page\": 140\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bitirdim ve puanladım",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/shelf/{{catalogBookId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"done\",\n  \"rating\": 5,\n  \"page\": 520,\n  \"finishedAt\": \"2026-12-01\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cihazdaki rafı hesaba taşı",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/shelf/import",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"bookId\": \"dune\",\n      \"status\": \"want\"\n    },\n    {\n      \"bookId\": \"kurt\",\n      \"status\": \"done\",\n      \"rating\": 5\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Okuma hızını kaydet",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/settings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pagesPerDay\": 40,\n  \"pagesPerHour\": 45\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Raftan kaldır",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/shelf/{{catalogBookId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 döner', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yorumlar",
+      "item": [
+        {
+          "name": "Yorum ekle",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/books/{{catalogBookId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"text\": \"Kısa bölümler ve kış atmosferi harika; bir solukta bitti.\",\n  \"spoiler\": false\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 döner', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('reviewId', pm.response.json().review.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Geçersiz yorum (400 beklenir)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/books/{{catalogBookId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 9,\n  \"text\": \"a\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 döner', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kitabın yorumları",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/books/{{catalogBookId}}/reviews?sort=new&limit=20&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{catalogBookId}}",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "new",
+                  "description": "new ya da helpful"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Faydalı oyu ver",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/reviews/{{reviewId}}/helpful"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 ya da 200 döner', () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Yorumumu sil",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/reviews/{{reviewId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 döner', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Moderasyon (yönetici)",
+      "item": [
+        {
+          "name": "Onay bekleyen kitaplar",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/books?status=pending",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 döner', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kitabı onayla",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/books/{{bookId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Kitabı reddet",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/books/{{bookId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"rejected\"\n}"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Kitabı kalıcı sil",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/books/{{bookId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Son yorumlar",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/reviews?limit=50",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Yorumu gizle",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/reviews/{{reviewId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"hidden\"\n}"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çıkış",
+      "item": [
+        {
+          "name": "Çıkış yap",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 döner', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

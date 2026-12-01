@@ -1,0 +1,23 @@
+{
+  "name": "Okumadan Önce",
+  "short_name": "Okumadan Önce",
+  "description": "Okumadan önce kitabını tanı: spoilersız ön gösterimler, okur tavsiyeleri ve kişisel rafın.",
+  "lang": "tr",
+  "id": "/",
+  "start_url": "/#kesfet",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#130b0e",
+  "theme_color": "#130b0e",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Rafım", "url": "/#rafim", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kitap öner", "url": "/#oner", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "okumadan-once",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Okumadan Önce: kitaplar için ön gösterim sitesi ve okur yorumları REST API'si (Node.js, Express, SQLite/Turso)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.9 <25"
+  },
+  "keywords": [
+    "express",
+    "rest-api",
+    "sqlite",
+    "turso",
+    "books",
+    "reviews"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "express": "^5.3.0"
+  }
+}
