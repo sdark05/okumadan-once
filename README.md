@@ -15,7 +15,7 @@ Her kitap için spoiler içermeyen tanıtım, karakterler, editör değerlendirm
 - Kapakları Open Library'den gelen katalog, 3D öne çıkan kitap bölümü ve tür rafları
 - Kitap sayfası: “Okumadan önce bil”, okur tavsiyeleri, editörün gözünden, his profili, ödüller ve uyarlamalar, yazar hakkında, okur yorumları
 - **Kitap öner:** Open Library'de arayıp bilgileri ve kapağı otomatik doldurma, kütüphanede zaten olan kitap için uyarı
-- **Profilim:** üyelik, eklediğin kitapların onay durumu, tavsiyelerin ve yorumların
+- **Profilim:** üyelik, eklediğin kitapların onay durumu, tavsiyelerin ve yorumların; şifreyle onaylanan **hesabımı sil** (KVKK: kişisel veriler kalıcı silinir)
 - **Rafım hesaba bağlı:** okuyacakların, okudukların, puanların, sayfa ilerlemen ve okuma hızın her cihazda aynı; giriş yapınca cihazdaki raf hesaba taşınır
 - **Telefona kurulabilir (PWA):** ana ekrana simge, tam ekran açılış, internet yokken açılan uygulama kabuğu ve önbellekteki kapaklar
 - Keşfet: okurların eklediği yeni kitaplar, en çok tavsiye edilenler, okurların en sevdikleri
@@ -89,6 +89,7 @@ Tüm uçlar `/api` altındadır. 🔒 işaretli uçlar giriş gerektirir (oturum
 | POST | `/api/auth/logout` | `204` |
 | GET | `/api/auth/me` | `{ user }` ya da `{ user: null }` |
 | GET | `/api/auth/me/activity` 🔒 | Eklediğin kitaplar (durumlarıyla), tavsiyelerin, yorumların |
+| DELETE | `/api/auth/me` 🔒 | `{ password }` → `204`. Hesabı ve kişisel verileri siler (raf, ayarlar, yorumlar, tavsiyeler, oylar, onaylanmamış kitap önerileri); yayındaki kitap önerileri “Silinmiş okur” adıyla kalır. Yanlış şifre `403` |
 
 **Okurların eklediği kitaplar ve tavsiyeler**
 
@@ -231,7 +232,7 @@ okumadan-once/
 │   ├── middleware/            # logger, rateLimit, cors, origin kontrolü, yönetici kontrolü
 │   └── routes/                # auth.js, books.js, reviews.js, shelf.js, admin.js
 ├── public/manifest.webmanifest, public/sw.js, public/icons/   # telefona kurulum (PWA)
-├── test/api.test.js           # 32 API testi
+├── test/api.test.js           # 33 API testi
 ├── render.yaml                # Render'a tek tıkla kurulum (Blueprint)
 ├── YAYINA-ALMA.md             # GitHub + Turso + Render adım adım rehber
 └── postman/okumadan-once.postman_collection.json

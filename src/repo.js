@@ -5,6 +5,9 @@ const HELPFUL = '(SELECT COUNT(*) FROM review_votes v WHERE v.review_id = r.id)'
 const RECS = '(SELECT COUNT(*) FROM recommendations x WHERE x.book_id = b.id)';
 const BOOK_COLS = `b.*, u.username AS adder_username, u.display_name AS adder_name, ${RECS} AS rec_count`;
 const REC_COLS = 'x.*, u.username, u.display_name';
+// Hesabı silinen okurların yayındaki kitapları bu kullanıcıya devredilir. Kayıt formu tire kabul etmediği
+// için bu adla kimse üye olamaz; şifre alanı geçersiz olduğu için de giriş yapılamaz.
+export const GHOST = 'silinmis-okur';
 
 const toReview = (row) =>
   row && {
@@ -144,6 +147,29 @@ export function createRepo(db) {
     sessionUser: async (tokenHash) =>
       toUser(await get(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ${NOW}`, [tokenHash])),
     deleteSession: (tokenHash) => run('DELETE FROM sessions WHERE token_hash = ?', [tokenHash]),
+    // Hesabı ve kişisel verileri tek işlemde siler. Yayındaki kitap önerileri kütüphanede kalır,
+    // ekleyen olarak "Silinmiş okur" görünür; onay bekleyen ya da reddedilen öneriler silinir.
+    async deleteUser(userId, voterHash) {
+      const unapproved = "SELECT id FROM books WHERE added_by = ? AND status != 'approved'";
+      const res = await batch([
+        { sql: `INSERT OR IGNORE INTO users (username, display_name, password_hash) VALUES (?, ?, '!')`, args: [GHOST, 'Silinmiş okur'] },
+        { sql: "UPDATE books SET added_by = (SELECT id FROM users WHERE username = ?) WHERE added_by = ? AND status = 'approved'", args: [GHOST, userId] },
+        { sql: `DELETE FROM review_votes WHERE review_id IN (SELECT id FROM reviews WHERE book_id IN (${unapproved}))`, args: [userId] },
+        { sql: `DELETE FROM reviews WHERE book_id IN (${unapproved})`, args: [userId] },
+        { sql: `DELETE FROM recommendations WHERE book_id IN (${unapproved})`, args: [userId] },
+        { sql: `DELETE FROM shelf_items WHERE book_id IN (${unapproved})`, args: [userId] },
+        { sql: "DELETE FROM books WHERE added_by = ? AND status != 'approved'", args: [userId] },
+        { sql: 'DELETE FROM review_votes WHERE review_id IN (SELECT id FROM reviews WHERE user_id = ?)', args: [userId] },
+        { sql: 'DELETE FROM reviews WHERE user_id = ?', args: [userId] },
+        { sql: 'DELETE FROM review_votes WHERE voter_hash = ?', args: [voterHash] },
+        { sql: 'DELETE FROM recommendations WHERE user_id = ?', args: [userId] },
+        { sql: 'DELETE FROM shelf_items WHERE user_id = ?', args: [userId] },
+        { sql: 'DELETE FROM user_settings WHERE user_id = ?', args: [userId] },
+        { sql: 'DELETE FROM sessions WHERE user_id = ?', args: [userId] },
+        { sql: 'DELETE FROM users WHERE id = ?', args: [userId] },
+      ]);
+      return res[res.length - 1].rowsAffected > 0;
+    },
     purgeSessions: async () => (await run(`DELETE FROM sessions WHERE expires_at <= ${NOW}`)).rowsAffected,
 
     // --- okurların eklediği kitaplar ---

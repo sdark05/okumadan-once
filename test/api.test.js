@@ -257,6 +257,49 @@ describe('okurların eklediği kitaplar ve tavsiyeler', () => {
   });
 });
 
+describe('hesap silme', () => {
+  test('şifreyle onaylanır; kişisel veriler silinir, yayındaki kitap "Silinmiş okur" adıyla kalır', async () => {
+    const app = await start();
+    const a = app.client(), b = app.client(), guest = app.client();
+    await a.call('POST', '/auth/register', { body: { username: 'deniz', displayName: 'Deniz', password: 'cokgizli123' } });
+    await b.call('POST', '/auth/register', { body: { username: 'ece', displayName: 'Ece', password: 'cokgizli456' } });
+    const book = (over) => ({ author: 'Gabriel García Márquez', pages: 120, genre: 'Roman', summary: 'Bir kasabada herkesin önceden bildiği bir cinayeti anlatan kısa roman.', note: 'Kısa ama çok etkileyici, bir oturuşta okunuyor.', ...over });
+    const approved = (await a.call('POST', '/books', { body: book({ title: 'Kırmızı Pazartesi' }) })).json.book.id;
+    const pending = (await a.call('POST', '/books', { body: book({ title: 'Yüzyıllık Yalnızlık', pages: 460 }) })).json.book.id;
+    await guest.call('PATCH', `/admin/books/${approved}`, { headers: admin, body: { status: 'approved' } });
+    await b.call('PUT', `/books/${approved}/recommendations`, { body: { note: 'Ben de çok sevdim, herkese öneririm.' } });
+    const myReview = (await a.call('POST', '/books/dune/reviews', { body: { rating: 5, text: 'Arrakis atmosferi muhteşem.' } })).json.review.id;
+    const ecesReview = (await b.call('POST', '/books/dune/reviews', { body: { rating: 4, text: 'Uzun ama değiyor.' } })).json.review.id;
+    await a.call('POST', `/reviews/${ecesReview}/helpful`);
+    await a.call('PUT', '/shelf/kardan', { body: { status: 'reading', page: 40 } });
+
+    assert.equal((await guest.call('DELETE', '/auth/me', { body: { password: 'cokgizli123' } })).status, 401);
+    assert.equal((await a.call('DELETE', '/auth/me', { body: {} })).status, 400);
+    assert.equal((await a.call('DELETE', '/auth/me', { body: { password: 'yanlis-sifre' } })).status, 403);
+    assert.equal((await a.call('GET', '/auth/me')).json.user.username, 'deniz');
+
+    const del = await a.call('DELETE', '/auth/me', { body: { password: 'cokgizli123' } });
+    assert.equal(del.status, 204);
+    assert.equal((await a.call('GET', '/auth/me')).json.user, null);
+    assert.equal((await guest.call('POST', '/auth/login', { body: { username: 'deniz', password: 'cokgizli123' } })).status, 401);
+
+    const kept = (await guest.call('GET', `/books/${approved}`)).json.book;
+    assert.equal(kept.addedBy.displayName, 'Silinmiş okur');
+    const recs = (await guest.call('GET', `/books/${approved}/recommendations`)).json.recommendations;
+    assert.deepEqual(recs.map((x) => x.user.username), ['ece']);
+    assert.equal((await guest.call('GET', `/admin/books?status=pending`, { headers: admin })).json.books.some((x) => x.id === pending), false);
+    assert.equal((await guest.call('GET', `/reviews/${myReview}`)).status, 404);
+    assert.equal((await guest.call('GET', `/reviews/${ecesReview}`)).json.review.helpful, 0);
+    assert.equal((await guest.call('POST', '/auth/login', { body: { username: 'silinmis-okur', password: 'herhangi-bir-sey' } })).status, 401);
+
+    // aynı kullanıcı adıyla yeniden üye olunabilir ve eski rafı görmez
+    const again = app.client();
+    assert.equal((await again.call('POST', '/auth/register', { body: { username: 'deniz', password: 'yenisifre123' } })).status, 201);
+    assert.equal((await again.call('GET', '/shelf')).json.items.length, 0);
+    await app.close();
+  });
+});
+
 describe('ayarlar', () => {
   test('BOOK_APPROVAL=auto ile kitap hemen yayına girer', async () => {
     const app = await start({ bookApproval: 'auto' });

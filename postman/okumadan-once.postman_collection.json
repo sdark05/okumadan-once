@@ -747,8 +747,26 @@
       ]
     },
     {
-      "name": "Çıkış",
+      "name": "Çıkış ve hesap silme",
       "item": [
+        {
+          "name": "Hesabımı sil",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/me",
+            "description": "Hesabı ve kişisel verileri kalıcı olarak siler; 204 döner, yanlış şifrede 403. Koleksiyonu baştan çalıştırınca aynı kullanıcı adıyla yeniden üye olunabilir."
+          }
+        },
         {
           "name": "Çıkış yap",
           "request": {

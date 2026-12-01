@@ -261,6 +261,10 @@ form.ed textarea{min-height:76px;resize:vertical}
 .rform fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;gap:inherit}
 .rform fieldset[disabled]{opacity:.55}
 .offnote{border-color:rgba(255,143,107,.45);background:rgba(255,143,107,.07)}
+.btn-danger{background:#b3261e;border-color:#b3261e;color:#fff}
+.btn-danger:disabled{opacity:.6}
+.adv.danger{border-color:rgba(179,38,30,.45)}
+.adv.danger>summary{font-size:19px}
 .adv>summary{cursor:pointer;font-family:Fraunces,serif;font-size:22px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
 .adv>summary::-webkit-details-marker{display:none}
 .adv>summary::before{content:"▸";color:var(--acc);transition:transform .2s}
@@ -832,8 +836,15 @@ if(off)return;
 $("#lform").addEventListener("submit",async e=>{e.preventDefault();try{me=(await api("/auth/login",{method:"POST",body:JSON.stringify({username:$("#l-u").value,password:$("#l-p").value})})).user;afterAuth(`Hoş geldin, ${me.displayName}`)}catch(x){$("#l-err").textContent=errText(x)}});
 $("#sform").addEventListener("submit",async e=>{e.preventDefault();try{me=(await api("/auth/register",{method:"POST",body:JSON.stringify({username:$("#s-u").value,displayName:$("#s-d").value,password:$("#s-p").value})})).user;afterAuth(`Aramıza hoş geldin, ${me.displayName}`)}catch(x){$("#s-err").textContent=errText(x)}});
 return}
-app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Merhaba, ${h(me.displayName)}</h1><p class="lead">@${h(me.username)}; ${h(fmtY(me.createdAt))} tarihinden beri okur.</p><div class="acts"><a class="btn" href="#oner">Kitap öner</a><button type="button" class="btn ghost" id="logout">Çıkış yap</button></div><div class="figs" id="pfigs"></div></div></section><section class="band" style="padding-top:12px"><div class="wrap" id="pbody"><p class="mu">Yükleniyor…</p></div></section>`;
+app.innerHTML=`<section class="tband band"><div class="wrap"><h1>Merhaba, ${h(me.displayName)}</h1><p class="lead">@${h(me.username)}; ${h(fmtY(me.createdAt))} tarihinden beri okur.</p><div class="acts"><a class="btn" href="#oner">Kitap öner</a><button type="button" class="btn ghost" id="logout">Çıkış yap</button></div><div class="figs" id="pfigs"></div></div></section><section class="band" style="padding-top:12px"><div class="wrap" id="pbody"><p class="mu">Yükleniyor…</p></div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><details class="panel adv danger" id="delacc"><summary>Hesabımı sil</summary>
+<p style="margin:10px 0 6px">Hesabını silersen şunlar <b>kalıcı olarak</b> silinir: rafın ve okuma hızın, yorumların, tavsiye notların, onay bekleyen ya da reddedilen kitap önerilerin ve verdiğin “faydalı” oyları.</p>
+<p class="mu" style="margin-bottom:16px">Yayındaki kitap önerilerin kütüphanede kalır; ekleyen olarak “Silinmiş okur” görünür. Bu işlem geri alınamaz.</p>
+<form class="rform" id="delform" style="max-width:420px"><label>Onaylamak için şifreni yaz<input type="password" id="del-p" autocomplete="current-password" required></label><p class="mu" id="del-err" role="alert"></p><button class="btn btn-danger" type="submit">Hesabımı kalıcı olarak sil</button></form></details></div></section>`;
 $("#logout").addEventListener("click",async()=>{try{await api("/auth/logout",{method:"POST"})}catch(e){}me=null;detachShelf();books=books.filter(pub);updateNav();toast("Çıkış yaptın");render()});
+$("#delform").addEventListener("submit",async e=>{e.preventDefault();const err=$("#del-err"),btn=$("#delform button");err.textContent="";btn.disabled=true;
+try{await api("/auth/me",{method:"DELETE",body:JSON.stringify({password:$("#del-p").value})})}catch(x){err.textContent=x.status===403?"Şifre hatalı.":errText(x);btn.disabled=false;if(x.status===401){me=null;updateNav();render()}return}
+me=null;detachShelf();books=books.filter(pub);updateNav();await loadCommunity();toast("Hesabın ve verilerin silindi");location.hash="#kesfet"});
 loadActivity()}
 async function afterAuth(msg){updateNav();toast(msg);await attachShelf();await loadCommunity();goAfter()}
 async function loadActivity(){let A;try{A=await api("/auth/me/activity")}catch(e){const p=$("#pbody");if(p)p.innerHTML=`<p class="mu">${h(e.message)}</p>`;return}

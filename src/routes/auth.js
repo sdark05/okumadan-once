@@ -1,6 +1,7 @@
 import { Router } from 'express';
-import { HttpError } from '../errors.js';
-import { dummyVerify, endSession, hashPassword, requireUser, startSession, verifyPassword } from '../auth.js';
+import { HttpError, badRequest } from '../errors.js';
+import { COOKIE, dummyVerify, endSession, hashPassword, requireUser, startSession, verifyPassword } from '../auth.js';
+import { hashWith } from '../security.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { validateLogin, validateRegister } from '../validate.js';
 
@@ -44,6 +45,21 @@ export function authRouter({ repo, config }) {
 
   r.post('/logout', async (req, res) => {
     await endSession(req, res, repo);
+    res.sendStatus(204);
+  });
+
+  // Hesabı sil: şifre yeniden istenir; üyenin rafı, ayarları, yorumları, tavsiyeleri ve oyları silinir.
+  const voterHash = hashWith(config.hashSalt);
+  const deleteLimit = rateLimit({ ...config.limits.auth, key: (req) => `delete:${req.user?.id}`, message: tooMany });
+  r.delete('/me', requireUser, limit, deleteLimit, async (req, res) => {
+    const password = typeof req.body?.password === 'string' ? req.body.password.slice(0, 128) : '';
+    if (!password) throw badRequest('Gönderilen bilgiler geçersiz.', [{ field: 'password', message: 'Hesabını silmek için şifreni yaz.' }]);
+    const row = await repo.userByNameRaw(req.user.username);
+    if (!row || !(await verifyPassword(password, row.password_hash))) {
+      throw new HttpError(403, 'WRONG_PASSWORD', 'Şifre hatalı.', [{ field: 'password', message: 'Şifre hatalı.' }]);
+    }
+    await repo.deleteUser(req.user.id, voterHash(`vote:user:${req.user.id}`));
+    res.clearCookie(COOKIE, { path: '/' });
     res.sendStatus(204);
   });
 
